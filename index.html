@@ -123,7 +123,8 @@
     .frame:hover { border-color: rgba(255,122,26,.5); box-shadow: 0 14px 44px rgba(255,122,26,.14); }
     .frame::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; z-index: 2; background: linear-gradient(90deg, var(--orange), var(--gold), var(--blue)); }
     .frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
-    .frame iframe.app { aspect-ratio: auto; height: min(78vh, 760px); min-height: 520px; background: #f8fafc; }
+    .frame iframe.app { aspect-ratio: 16 / 9; height: auto; background: #f8fafc; }
+    @media (max-width: 860px) { .frame iframe.app { aspect-ratio: auto; height: 560px; } }
     .hint a { color: var(--orange-d); border-bottom: 1px dashed var(--orange); }
     .hint { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
 
