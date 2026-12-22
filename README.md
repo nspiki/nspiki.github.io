@@ -33,6 +33,10 @@ Interactive demos, all with synthetic data:
 - **AI-assisted product development:** Cursor AI, Claude, Bolt and Google AI Studio take me from idea to a working product fast. The ticketing platform was built this way in a 48-hour hackathon.
 - **Flows and prototypes:** Figma for screens and flows, then clickable prototypes that Engineering and Operations can review before build.
 - **Talk, learn, iterate:** I speak with the people using a product at each stage and take their feedback into the next version.
+## 📸 Beyond work
+
+On weekends and in my free time I'm a [photographer](https://www.instagram.com/nspiki/) and a [polyglot](https://letterboxd.com/nspiki/).
+
 ## 🤝 Contact
 
 📧 [nishanthpiccolo@gmail.com](mailto:nishanthpiccolo@gmail.com)
