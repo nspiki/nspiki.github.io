@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raising a card dispute</title>
+<meta name="claude:search" content="Clickable phone prototype of a card transaction dispute flow in a banking app: open the menu, pick an account and transactions, choose a reason, answer follow-up questions, upload a receipt, review and submit, block and reissue the card, then track or modify the dispute. Black header with orange actions, step list beside the phone. Also known as a chargeback or dispute app prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: step list on the left, one phone on the right. Black app headers, orange actions, green for success, red for rejection. */
+:root{--bg:#ececf0;--panel:#fff;--ink:#16161d;--mute:#6b6b78;--line:#e0e0e8;--accent:#ff5c26;--font:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151c;--panel:#1f1f29;--ink:#f1f1f6;--mute:#9a9ab0;--line:#2e2e3b}}
+:root[data-theme="dark"]{--bg:#15151c;--panel:#1f1f29;--ink:#f1f1f6;--mute:#9a9ab0;--line:#2e2e3b}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.app{display:grid;grid-template-columns:300px 1fr;gap:32px;max-width:960px;margin:0 auto;padding:24px 16px;min-height:100%}
+.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-right:4px}
+.rail h1{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.rail p{margin:0 0 12px;color:var(--mute);font-size:13px;line-height:1.45}
+.grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:14px 0 4px}
+.rail button.step{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;color:var(--ink);font:500 13.5px var(--font);cursor:pointer}
+.rail button.step:hover{background:var(--panel)}
+.rail button.step.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.rail button.step i{font-style:normal;font-size:11px;color:var(--mute);width:18px;font-variant-numeric:tabular-nums}
+.opt{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.reset{margin-top:12px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);font:500 13px var(--font);cursor:pointer}
+.stage{display:flex;justify-content:center;align-items:flex-start}
+.phone{width:390px;height:780px;background:#fff;color:#16161d;border-radius:44px;border:10px solid #0b0b0b;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.status{height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font-size:13px;font-weight:700}
+.dk{background:#0f0f12;color:#fff}
+.hd{background:#0f0f12;color:#fff;flex:none;padding:0 16px 16px}
+.hd .bar{display:flex;align-items:center;height:40px}
+.hd .bar b{flex:1;text-align:center;font-size:16px}
+.hd .bar button{background:none;border:0;color:inherit;padding:6px;cursor:pointer;display:grid;place-items:center;min-width:34px}
+.hd .bar .mod{color:#ff5c26;font:700 13px var(--font)}
+.seg{display:flex;gap:4px;margin:0 auto 12px;width:190px}.seg i{flex:1;height:3px;border-radius:3px;background:#3a3a44}.seg i.d{background:#2ecc8b}
+.tx{background:#fff;color:#16161d;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.tx .m{flex:1;min-width:0}.tx b{font-size:14px;display:block}.tx small{color:#7a7a88;font-size:12px}.tx .r{text-align:right}
+.tx .r small{display:block}.pts{color:#1f9d63}
+.lg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:18px;flex:none}
+.body{flex:1;min-height:0;overflow:auto;padding:12px 20px 12px}
+.foot{flex:none;padding:12px 20px 22px;display:flex;gap:10px;border-top:1px solid #f0f0f4}
+.top{display:flex;align-items:center;height:44px;padding:0 14px;flex:none}.top b{flex:1;text-align:center;font-size:16px}.top button{background:none;border:0;padding:6px;border-radius:8px;cursor:pointer;color:#16161d;display:grid;place-items:center;min-width:34px}
+h2.t{font-size:23px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.015em}
+h3.q{font-size:15px;line-height:1.35;margin:18px 0 10px}
+p.s{margin:0 0 14px;color:#6b6b78;font-size:14px;line-height:1.45}
+.btn{border:0;border-radius:10px;height:48px;font:700 13px var(--font);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;flex:1}
+.btn.pri{background:#ff5c26;color:#fff}.btn.pri:disabled{background:#ffc4b0;cursor:not-allowed}.btn.gry{background:#efeff3;color:#16161d;flex:0 0 96px}
+.btn.red{background:#d92d20;color:#fff}.btn.out{background:#fff;color:#16161d;border:1px solid #dcdce6}
+.foot.col{flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #f0f0f4;padding:12px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.row .m{flex:1;min-width:0}.row b{font-size:14.5px;display:block}.row small{color:#7a7a88;font-size:12px}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #c9c9d6;display:grid;place-items:center;flex:none}
+.ck.on{background:#ff5c26;border-color:#ff5c26}.ck.on::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.ck.sq{border-radius:6px}.ck.sq.on::after{width:10px;height:6px;border-radius:0;background:none;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.opt-card{border:1px solid #e6e6ee;border-radius:12px;padding:14px;margin-bottom:10px;width:100%;text-align:left;background:#fff;font:inherit;color:inherit;cursor:pointer;display:block}
+.opt-card.sel{border-color:#ff5c26;box-shadow:0 0 0 1px #ff5c26}
+.opt-card .h{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;line-height:1.35}
+.opt-card .x{margin-top:12px;padding-top:12px;border-top:1px solid #eee;font-size:12.5px;color:#6b6b78;line-height:1.5}.opt-card .x b{color:#16161d;font-size:12.5px;display:block;margin:6px 0 2px}.opt-card .x ul{margin:0;padding-left:16px}
+.pill{display:inline-flex;gap:8px}.pill button{border:1px solid #e0e0ea;background:#fff;border-radius:10px;padding:11px 18px;font:600 14px var(--font);cursor:pointer;color:#16161d}.pill button.on{border-color:#ff5c26;color:#c23d0f;background:#fff6f2}
+label.f{display:block;font-size:12px;color:#6b6b78;margin:12px 0 4px;font-weight:500}
+input.in,select.in{width:100%;height:48px;border:1px solid #d9d9e4;border-radius:10px;padding:0 12px;font:500 15px var(--font);color:#16161d;background:#fff}
+input.in:focus,select.in:focus{outline:2px solid #ff5c26;border-color:#ff5c26}
+.note{background:#fdecec;color:#a02a20;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.5;margin:14px 0}
+.bul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:#3d3d4a}.bul li{margin-bottom:8px}
+.agree{font-size:12px;color:#6b6b78;display:flex;gap:8px;align-items:flex-start;line-height:1.4}.agree a{color:#2563eb}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.up{aspect-ratio:1;border:1.5px dashed #d0d0dc;border-radius:12px;display:grid;place-items:center;background:#fff;cursor:pointer;font:inherit;color:#16161d;position:relative;overflow:hidden}
+.up span.ar{width:36px;height:36px;border-radius:50%;background:#f3f3f7;display:grid;place-items:center}
+.up.f{border-style:solid;border-color:#bfe8d3;background:#f3fbf7;font-size:12px;font-weight:600;color:#157a4b;text-align:center;padding:8px}
+.chk{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px;color:#6b6b78;display:grid;gap:8px}.chk li{display:flex;gap:8px;align-items:center}.chk li::before{content:"";width:14px;height:14px;border-radius:50%;background:#dff5ea;flex:none}
+.rv{padding:12px 0;border-bottom:1px solid #f0f0f4;display:flex;gap:10px}.rv .m{flex:1}.rv b{font-size:13.5px;display:block;line-height:1.35}.rv span{font-size:13px;color:#4b4b58;display:block;margin-top:4px;line-height:1.4}
+.rv button{background:none;border:0;padding:4px;cursor:pointer;color:#7a7a88;align-self:flex-start}
+.badge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:16px auto 12px}
+.center{text-align:center}
+.sum{display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px}.sum span{color:#6b6b78}
+.cardbox{border:1px solid #ececf2;border-radius:14px;padding:6px 14px;margin:12px 0;background:#fff}
+.tl{padding:6px 4px}.tl .st{display:flex;gap:12px;position:relative;padding-bottom:22px}.tl .st:last-child{padding-bottom:4px}
+.tl .st::before{content:"";position:absolute;left:9px;top:22px;bottom:0;border-left:2px dashed #dcdce6}.tl .st:last-child::before{display:none}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-size:11px;font-weight:700;margin-top:1px}
+.dot.g{background:#2ea36e}.dot.y{background:#f5b02e}.dot.r{background:#d92d20}.dot.n{background:#fff;border:2px solid #d0d0dc}
+.tl b{font-size:14px;display:block}.tl small{font-size:12px;color:#7a7a88;line-height:1.4;display:block;margin-top:2px}
+.chip{display:inline-block;background:#ff5c26;color:#fff;border:0;border-radius:99px;padding:6px 14px;font:700 12px var(--font);margin-top:8px;cursor:pointer}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #eee;padding:0 20px}.tabs span{padding:10px 2px;font-size:13px;color:#7a7a88;font-weight:600}.tabs span.on{color:#16161d;border-bottom:2px solid #ff5c26}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:90px}.empty .ic{width:80px;height:80px;border-radius:50%;background:#f3f3f7;display:grid;place-items:center;margin-bottom:14px}
+.prof{text-align:center;background:#f6f6f8;padding:6px 0 18px}.av{width:64px;height:64px;border-radius:50%;background:#55555f;color:#fff;display:grid;place-items:center;font-weight:700;margin:6px auto 8px}
+.nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid #eee;padding:8px 8px 18px;font-size:10.5px;color:#6b6b78}.nav span.on{color:#ff5c26;font-weight:700}
+.sheet{position:absolute;inset:0;background:rgba(10,10,20,.5);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;gap:8px;z-index:5}
+.sheet .g{background:#f4f4f7;border-radius:14px;overflow:hidden}.sheet button{display:block;width:100%;background:none;border:0;padding:16px;color:#2563eb;font:500 17px var(--font);cursor:pointer;border-top:1px solid #e3e3ea}.sheet .g button:first-child{border-top:0}.sheet .c{background:#fff;border-radius:14px}.sheet .c button{border:0}
+.toast{position:absolute;left:12px;right:12px;top:48px;background:#fff;border:1px solid #cfeedd;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:4}
+.toast b{display:block;font-size:13px}.toast small{color:#6b6b78}
+.pin{display:flex;gap:12px;justify-content:center;margin:20px 0}.pin i{width:50px;height:50px;border:1px solid #e0e0ea;border-radius:10px;display:grid;place-items:center}.pin i.on::after{content:"";width:9px;height:9px;border-radius:50%;background:#ff5c26}.pin i.cur{border-color:#16161d}
+.kp{background:#d2d4da;padding:8px 6px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}.kp button{height:44px;border:0;border-radius:6px;background:#fff;font:400 22px var(--font);cursor:pointer;box-shadow:0 1px 0 #8a8c92}.kp button.f{background:#aeb1b9}
+button:focus-visible{outline:2px solid #ff5c26;outline-offset:2px}
+@media (max-width:760px){.app{grid-template-columns:1fr}.rail{position:static;max-height:none}.stage{order:-1}.phone{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <h1>Raise a dispute</h1>
+    <p>Click through the phone, or jump to any screen below. The reason you pick decides the questions you get.</p>
+    <div id="rail"></div>
+    <button class="reset" id="reset" type="button">Restart flow</button>
+  </aside>
+  <main class="stage"><div class="phone"><div class="screen" id="screen"></div></div></main>
+</div>
+<script>
+(function(){
+var I=function(p,w){return '<svg width="'+(w||22)+'" height="'+(w||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+var ic={back:I('<path d="M15 5l-7 7 7 7"/>'),chev:I('<path d="M9 5l7 7-7 7"/>',16),edit:I('<path d="M4 20l4-1 11-11-3-3L5 16z"/>',18),up:I('<path d="M12 16V5M7 10l5-5 5 5M5 19h14"/>'),
+ user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',20),bank:I('<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',20),card:I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',20),
+ doc:I('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',32),lock:I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',26),
+ ban:I('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',18),sync:I('<path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/>',18),bolt:I('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',18),
+ ok:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ bang:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>',
+ empty:I('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',32)};
+var TX=[['Amazon Online','Apr 13 · 16:21',72.04,'#ff9900','a'],['Amazon Online','Apr 13 · 11:05',72.04,'#ff9900','a'],['Tata Starbucks','Apr 12 · 09:40',15.85,'#1e6b4f','S'],['Uber India','Apr 11 · 22:10',23.5,'#111','U'],['Netflix','Apr 10 · 00:02',15.49,'#c4161c','N'],['Swiggy','Apr 9 · 20:32',18.2,'#e8590c','S'],['Amazon Online','Apr 8 · 14:18',41.99,'#ff9900','a']];
+var REASONS=[['sub','I was charged for a recurring transaction or trial subscription that I cancelled.'],['amt','An incorrect amount or a different amount was transferred'],['late','The merchant was late or didn\'t provide the product or service at all'],['dup','Charged more than once for the same transaction.'],['ret','I returned or cancelled a one-time purchase and haven\'t received a credit'],['unk','I don\'t know who made this purchase']];
+var ACC=[['Checking Account','XXXX 3456',ic.bank],['Debit Card','XXXX 3456',ic.card],['Checking Account','XXXX 3458',ic.bank]];
+var D0=function(){return{acc:0,sel:[0],reason:'dup',amtMode:'full',custom:'50.00',know:'yes',who:'John Doe',rel:'Family',other:'',pinLoc:'In my memory',receipt:0,submitted:false,track:'review',pin:'',ret:false,sheet:null,sheetTarget:null}};
+var S=D0();
+var fraud=function(){return S.reason==='unk'};
+var qSteps=function(){return fraud()?['amount','who','pin']:['amount','receipt']};
+var meta={menu:['Discovery','Menu'],disputes:['Discovery','Disputes (empty)'],account:['Raise','Choose account'],txns:['Raise','Pick transactions'],reason:['Raise','Choose a reason'],confirm:['Raise','Continue with dispute?'],amount:['Questions','Dispute amount'],receipt:['Questions','Receipt of duplicate charge'],who:['Questions','Who made the purchase'],pin:['Questions','Where you store your PIN'],review:['Review','Review and submit'],block:['Card blocking','Block and reissue'],pinentry:['Card blocking','Enter PIN'],success:['Success','Dispute submitted'],track:['Track and modify','Under review'],rejected:['Track and modify','Document rejected'],settled:['Track and modify','Dispute settled'],reupload:['Track and modify','Re-upload receipt']};
+var order=Object.keys(meta);
+var jumpState={who:{reason:'unk'},pin:{reason:'unk'},block:{reason:'unk'},pinentry:{reason:'unk'},receipt:{reason:'dup'},track:{track:'review',submitted:true},rejected:{track:'rejected',submitted:true},settled:{track:'settled',submitted:true},reupload:{submitted:true}};
+var cur='menu',stack=[];
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var money=function(n){return '$'+Number(n).toFixed(2)};
+var total=function(){return S.sel.reduce(function(a,i){return a+TX[i][2]},0)};
+var disputed=function(){return S.amtMode==='full'?total():Math.min(parseFloat(S.custom)||0,total())};
+var fmt=function(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}).replace(/ (\d\d)$/,' \''+'$1')};
+var today=new Date(),est=new Date(today.getTime()+60*864e5);
+function status(dark){return '<div class="status'+(dark?' dk':'')+'"><span>9:41</span><span>5G ▮▮▮</span></div>'}
+function txCard(){var f=TX[S.sel[0]],n=S.sel.length;
+ return '<div class="tx"><span class="lg" style="background:'+f[3]+'">'+f[4]+'</span><span class="m"><b>'+(n>1?n+' transactions':f[0])+'</b><small>'+(n>1?'Total of selected':f[1])+'</small></span><span class="r"><b>'+money(total())+'</b><small class="pts">'+Math.round(total()*5)+' pts</small></span></div>'}
+function hd(title,prog,mod){var seg='';if(prog){for(var i=0;i<prog[1];i++)seg+='<i class="'+(i<prog[0]?'d':'')+'"></i>'}
+ return status(1)+'<div class="hd"><div class="bar"><button type="button" data-back aria-label="Back">'+ic.back+'</button><b>'+title+'</b>'+(mod?'<button type="button" class="mod" data-go="txns">Modify</button>':'<span style="min-width:34px"></span>')+'</div>'+(prog?'<div class="seg">'+seg+'</div>':'')+txCard()+'</div>'}
+function lt(title){return status()+'<div class="top"><button type="button" data-back aria-label="Back">'+ic.back+'</button><b>'+(title||'')+'</b><span style="min-width:34px"></span></div>'}
+function pg(head,body,foot,cls){return head+'<div class="body">'+body+'</div>'+(foot?'<div class="foot '+(cls||'')+'">'+foot+'</div>':'')}
+function nextBack(nextAttr,dis){return '<button class="btn gry" type="button" data-back>Back</button><button class="btn pri" type="button" '+nextAttr+(dis?' disabled':'')+'>Next</button>'}
+function prog(step){var s=qSteps();var i=s.indexOf(step);return [i+1,s.length+1]}
+function nextOf(step){if(S.ret)return 'review';var s=qSteps(),i=s.indexOf(step);return i<s.length-1?s[i+1]:'review'}
+function yn(k,v){return '<div class="pill"><button type="button" class="'+(v==='yes'?'on':'')+'" data-set="'+k+'=yes">Yes</button><button type="button" class="'+(v==='no'?'on':'')+'" data-set="'+k+'=no">No</button></div>'}
+function up(i){return '<button type="button" class="up '+(S.receipt>i?'f':'')+'" data-up="'+i+'">'+(S.receipt>i?'receipt-'+(i+1)+'.jpg<br>Tap to replace':'<span class="ar">'+ic.up+'</span>')+'</button>'}
+var guide='<ul class="chk"><li>Document should be in the customer\'s name</li><li>Should be a recent document, not older than 3 months</li><li>All the 4 corners should be visible</li><li>Should be a clear image</li></ul>';
+var R={
+menu:function(){return pg(status()+'<div class="prof"><div class="av">JD</div><b>John Doe</b><div style="font-size:12px;color:#8a8a96">johndoe@gmail.com</div></div>',
+ ['Profile','Credit score','ATM locator'].map(function(t){return '<div class="row"><span class="m"><b>'+t+'</b></span>'+ic.chev+'</div>'}).join('')+'<div class="row" style="border:0"><span class="m"><b>Need help?</b></span><span style="color:#9a9aa6">⌃</span></div><button class="row" type="button" data-go="disputes" style="padding-left:20px"><span class="m"><b>Raise dispute</b></span>'+ic.chev+'</button><div class="row" style="padding-left:20px"><span class="m"><b>FAQs</b></span>'+ic.chev+'</div><div class="row" style="padding-left:20px"><span class="m"><b>Contact support</b></span>'+ic.chev+'</div><div style="font-size:11.5px;color:#9a9aa6;margin-top:16px">App version 8.21.22</div>')+'<div class="nav"><span>Home</span><span>My Zolve</span><span>For you</span><span>Rewards</span><span class="on">Menu</span></div>'},
+disputes:function(){var has=S.submitted;
+ return status()+'<div class="top"><button type="button" data-back aria-label="Back">'+ic.back+'</button><b>Disputes</b><span style="min-width:34px"></span></div><div class="tabs"><span class="on">Open</span><span>Closed</span></div><div class="body">'
+ +(has?'<button type="button" class="row" data-go="track"><span class="lg" style="background:#ff9900">a</span><span class="m"><b>Amazon Online</b><small>Ref ZD-456781319 · Under review</small></span><span style="font-weight:700">'+money(disputed())+'</span></button>'
+  :'<div class="empty"><div class="ic">'+ic.empty+'</div><h2 class="t" style="font-size:20px">You don\'t have any dispute</h2><p class="s">Your disputes will show up here once it\'s submitted.</p></div>')+'</div><div class="foot"><button class="btn pri" type="button" data-go="account">Raise a dispute</button></div>'},
+account:function(){return pg(lt(),'<h2 class="t">Choose the account for which the transaction needs to be disputed for:</h2><div style="height:10px"></div>'+ACC.map(function(a,i){return '<button type="button" class="opt-card '+(S.acc===i?'sel':'')+'" data-set="acc='+i+'"><div class="h"><span style="display:flex;gap:12px;align-items:center"><span style="color:#6b6b78">'+a[2]+'</span><span>'+a[0]+'<small style="display:block;color:#8a8a96;font-weight:400;font-size:12px">'+a[1]+'</small></span></span><span class="ck '+(S.acc===i?'on':'')+'"></span></div></button>'}).join(''),'<button class="btn pri" type="button" data-go="txns">Continue</button>')},
+txns:function(){return pg(lt(),'<h2 class="t">Which transaction do you want to dispute?</h2>'+TX.map(function(t,i){var on=S.sel.indexOf(i)>-1;return '<button type="button" class="row" data-tog="'+i+'"><span class="ck sq '+(on?'on':'')+'"></span><span class="lg" style="background:'+t[3]+'">'+t[4]+'</span><span class="m"><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span style="text-align:right"><b>'+money(t[2])+'</b><small style="color:#1f9d63">'+Math.round(t[2]*5)+' pts</small></span></button>'}).join(''),
+ '<div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b6b78;margin-bottom:10px"><span>Selected: <b style="color:#16161d">'+S.sel.length+'</b></span><span>Amount: <b style="color:#16161d">'+money(total())+'</b></span></div><button class="btn pri" style="width:100%" type="button" data-go="reason"'+(S.sel.length?'':' disabled')+'>Continue</button></div>','col')},
+reason:function(){return pg(hd('Raise a dispute',0,1),'<div style="font-size:13px;color:#6b6b78;margin-bottom:10px">Choose a reason:</div>'+REASONS.map(function(r){var on=S.reason===r[0];return '<button type="button" class="opt-card '+(on?'sel':'')+'" data-set="reason='+r[0]+'"><div class="h"><span style="font-weight:'+(on?600:500)+'">'+r[1]+'</span><span class="ck '+(on?'on':'')+'"></span></div>'+(on?'<div class="x"><b>When should I select this option?</b><ul><li>The item was cancelled or returned to the merchant</li><li>You have waited the appropriate time to receive the refund, but have not received it</li></ul><b>What can Zolve do?</b><ul><li>Collect the evidence of the bill or charge</li><li>Collect more information if required</li><li>Review all the information and update the outcome</li></ul></div>':'')+'</button>'}).join(''),'<button class="btn pri" type="button" data-go="confirm">Continue</button>')},
+confirm:function(){return pg(hd('Raise a dispute',0,0),'<h2 class="t" style="font-size:19px">Continue with dispute?</h2><p class="s">You are now requested to provide us with more information on the selected transaction that would help us analyze the dispute.</p><ul class="bul"><li>A dispute can take up to 90 days for complicated cases</li><li>We will update you within 10 business days on the status of the dispute</li><li>Based on status, a provisional credit will be given to your account as needed</li><li>After the thorough investigation, if it is concluded you are responsible for the transaction, the provisional credit will be debited from your account</li></ul><div class="note"><b>Note:</b> Submitting a false claim violates our Terms of Service and Acceptable Use Policy. This may result in the termination of both your and your guardian\'s account as well as prevention from opening future accounts.</div>','<div style="flex:1"><label class="agree" style="margin-bottom:10px"><input type="checkbox" id="agree" checked> <span>I agree to the <a>Terms and Conditions</a> of how dispute works and give my consent to go further</span></label><button class="btn pri" style="width:100%" type="button" id="agreeGo">Raise a dispute</button></div>','col')},
+amount:function(){var f=S.amtMode==='full';return pg(hd('Raise a dispute',prog('amount')),'<h3 class="q" style="margin-top:6px">Enter the amount you want to dispute</h3><div class="pill"><button type="button" class="'+(f?'on':'')+'" data-set="amtMode=full">Full amount</button><button type="button" class="'+(!f?'on':'')+'" data-set="amtMode=custom">Custom</button></div>'+(f?'<div class="sum" style="margin-top:12px"><span>Amount</span><b>'+money(total())+'</b></div>':'<label class="f" for="f-cust">Enter the custom amount</label><input class="in" id="f-cust" inputmode="decimal" value="'+esc(S.custom)+'"><div id="amt-err" class="note" style="display:none;background:#fff4e5;color:#8a4b00">Enter an amount up to '+money(total())+'.</div>'),nextBack('id="amtNext"'))},
+receipt:function(){var y=S.know==='yes';return pg(hd('Raise a dispute',prog('receipt')),'<h3 class="q" style="margin-top:6px">Do you have a receipt of the duplicate transaction?</h3>'+yn('know',S.know)+(y?'<h3 class="q">Please upload a copy of the receipt</h3><div class="ups">'+up(0)+up(1)+'</div>'+guide:'<div class="note" style="background:#f6f6fa;color:#3d3d4a">No problem. We will request the merchant statement on your behalf.</div>'),nextBack('data-go="'+nextOf('receipt')+'"',y&&S.receipt<1))},
+who:function(){var y=S.know==='yes';return pg(hd('Raise a dispute',prog('who')),'<h3 class="q" style="margin-top:6px">Do you know who made these transactions?</h3>'+yn('know',S.know)+(y?'<h3 class="q">Who do you think made or authorized these transactions?</h3><label class="f" for="f-who">Full name</label><input class="in" id="f-who" value="'+esc(S.who)+'"><h3 class="q">What is your relationship with this person?</h3><label class="f" for="f-rel">Relationship</label><select class="in" id="f-rel">'+['Family','Friend','Colleague','Other'].map(function(o){return '<option'+(S.rel===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select><h3 class="q">Please list other items that were lost or stolen</h3><label class="f" for="f-oth">Items (optional)</label><input class="in" id="f-oth" value="'+esc(S.other)+'" placeholder="Wallet, phone">':''),nextBack('data-go="'+nextOf('who')+'"'))},
+pin:function(){return pg(hd('Raise a dispute',prog('pin')),'<h3 class="q" style="margin-top:6px">Where do you normally store your PIN number?</h3><label class="f" for="f-pin">Select an option</label><select class="in" id="f-pin">'+['In my memory','Written down','In my phone','I don\'t have one'].map(function(o){return '<option'+(S.pinLoc===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>',nextBack('data-go="review"'))},
+review:function(){var r=function(q,a,to){return '<div class="rv"><span class="m"><b>'+q+'</b><span>'+esc(a)+'</span></span><button type="button" data-edit="'+to+'" aria-label="Edit">'+ic.edit+'</button></div>'};
+ var rs=REASONS.filter(function(x){return x[0]===S.reason})[0][1];var h='';
+ h+=r('Reason',rs,'reason')+r('Amount to dispute',money(disputed()),'amount');
+ if(fraud()){h+=r('I certify that the charge(s) listed above was (were) not made by me nor a person authorized by me to use my card. I did not receive any goods or services from this transaction. My card was','In my possession','who')+r('Do you know who made these transactions?',S.know==='yes'?'Yes, '+S.who+' ('+S.rel+')':'No','who')+(S.know==='yes'?r('Other items lost or stolen',S.other||'NA','who'):'')+r('Where do you normally store your PIN?',S.pinLoc,'pin')}
+ else{h+=r('Receipt of duplicate transaction',S.know==='yes'?S.receipt+' file'+(S.receipt>1?'s':'')+' uploaded':'Not available','receipt')}
+ return pg(hd('Review and submit',[qSteps().length+1,qSteps().length+1]),'<h2 class="t" style="font-size:20px">Review &amp; Submit</h2>'+h,'<div style="flex:1"><div style="font-size:11.5px;color:#7a7a88;margin-bottom:10px;line-height:1.4">I certify that the information submitted above is true and accurate to the best of my knowledge.</div><button class="btn pri" style="width:100%" type="button" id="submit">Submit</button></div>','col')},
+block:function(){return status()+'<div class="body" style="padding-top:30px"><div class="badge" style="background:#fde4e1;width:110px;height:110px"><span style="width:56px;height:56px;border-radius:50%;background:#d92d20;display:grid;place-items:center">'+ic.bang+'</span></div><h2 class="t center">We advise you to block and reissue your card</h2><div style="font-size:12px;color:#6b6b78;margin:22px 0 10px">What happens next:</div>'
+ +[[ic.ban,'Block and reissue your card','Blocking your card prevents you from further unauthorized transactions.'],[ic.sync,'Seamless card replacement','Your new card will be reissued and delivered within 5 to 7 business days.'],[ic.bolt,'Instant virtual card activation','Start transacting today with your new virtual card.']].map(function(x){return '<div style="display:flex;gap:12px;margin-bottom:16px"><span style="width:36px;height:36px;border-radius:50%;background:#f3f3f7;display:grid;place-items:center;flex:none;color:#555">'+x[0]+'</span><span><b style="font-size:14px">'+x[1]+'</b><span style="display:block;font-size:12.5px;color:#6b6b78;line-height:1.4">'+x[2]+'</span></span></div>'}).join('')+'</div><div class="foot col"><button class="btn red" type="button" data-go="pinentry">Block &amp; reissue your card</button><button class="btn out" type="button" data-back>Go back</button></div>'},
+pinentry:function(){var n=S.pin.length,d='';for(var i=0;i<4;i++)d+='<i class="'+(i<n?'on':(i===n?'cur':''))+'"></i>';
+ var keys=['1','2','3','4','5','6','7','8','9'],k=keys.map(function(x){return '<button type="button" data-key="'+x+'">'+x+'</button>'}).join('')+'<button class="f" type="button" disabled></button><button type="button" data-key="0">0</button><button class="f" type="button" data-key="del" aria-label="Delete">⌫</button>';
+ return lt()+'<div class="body center"><div style="width:56px;height:56px;border-radius:50%;background:#fff0ea;color:#ff5c26;display:grid;place-items:center;margin:10px auto 14px">'+ic.lock+'</div><h2 class="t" style="font-size:20px">Enter PIN</h2><p class="s">Please enter your 4 digit app PIN to block your card.</p><div class="pin">'+d+'</div><a style="font-size:12.5px;color:#6b6b78;text-decoration:underline">Forgot PIN?</a></div><div class="kp">'+k+'</div>'},
+success:function(){var blocked=fraud()&&S.blockedDone;
+ return (blocked?'<div class="toast"><span class="dot g" style="width:26px;height:26px">✓</span><span><b>Your card is blocked</b><small>We have reissued your card. It will be delivered within 5 to 7 business days.</small></span></div>':'')+status()+'<div class="body" style="padding-top:'+(blocked?'70px':'26px')+'"><div class="badge" style="background:#e3f5ec"><span style="width:56px;height:56px;border-radius:50%;background:#2ea36e;display:grid;place-items:center">'+ic.ok+'</span></div><h2 class="t center" style="font-size:22px">Dispute submitted</h2><p class="s center">We have suspended '+money(disputed())+' for this inquiry and it will appear in your account in 24 to 48 hours.</p>'+(function(){var f=TX[S.sel[0]],n=S.sel.length;return '<div class="cardbox"><div class="tx" style="padding:8px 0"><span class="lg" style="background:'+f[3]+'">'+f[4]+'</span><span class="m"><b>'+(n>1?n+' transactions':f[0])+'</b><small>'+(n>1?'Total of selected':f[1])+'</small></span><span class="r"><b>'+money(total())+'</b></span></div></div>'})()+'<div class="cardbox"><div class="sum"><span>Amount disputed</span><b>'+money(disputed())+'</b></div><div class="sum"><span>Dispute submitted</span><b>'+fmt(today)+'</b></div><div class="sum"><span>Est. resolution</span><b>'+fmt(est)+'</b></div><div class="sum"><span>Dispute ref ID</span><b>ZD-456781319</b></div></div></div><div class="foot col"><button class="btn pri" type="button" data-go="track" data-clear>Track dispute</button><button class="btn out" type="button" data-go="menu" data-clear>Done</button></div>'},
+track:function(){return trk('review')},rejected:function(){return trk('rejected')},settled:function(){return trk('settled')},
+reupload:function(){return lt()+'<div class="body"><h2 class="t">Please re-upload the copy of the receipt</h2><div class="ups">'+up(0)+up(1)+'</div>'+guide+'</div><div class="foot"><button class="btn pri" type="button" data-go="track" data-resub>Submit</button></div>'+(S.sheet?'<div class="sheet"><div class="g"><button type="button" data-pickfile="lib">Select from library</button><button type="button" data-pickfile="cam">Take photo</button></div><div class="c"><button type="button" data-pickfile="no">Cancel</button></div></div>':'')}
+};
+function trk(k){var st=function(c,t,s,x){return '<div class="st"><span class="dot '+c+'">'+(c==='g'?'✓':c==='r'?'!':'')+'</span><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+(x||'')+'</span></div>'};
+ var tl;if(k==='review')tl=st('g','Submitted',fmt(today))+st('y','Under review','Investigation is in process. We will keep you posted within 10 days. Complex cases can take more time.')+st('n','Closed','');
+ else if(k==='rejected')tl=st('g','Submitted',fmt(today))+st('r','Document rejected','Your uploaded copy of the receipt got rejected. Kindly resubmit your receipt to proceed with the dispute.','<br><button class="chip" type="button" data-go="reupload">Re-upload</button>')+st('n','Closed','');
+ else tl=st('g','Submitted',fmt(today))+st('g','Document review','Reviewed on '+fmt(new Date(today.getTime()+9*864e5)))+st('g','Dispute settled','Settled on '+fmt(new Date(today.getTime()+20*864e5)));
+ return status(1)+'<div class="hd"><div class="bar"><button type="button" data-back aria-label="Back">'+ic.back+'</button><b>Track dispute</b><span style="min-width:34px"></span></div>'+txCard()+'</div><div class="body"><div class="cardbox" style="padding:14px"><div class="tl">'+tl+'</div></div><div class="cardbox"><div class="sum"><span>Amount disputed</span><b>'+money(disputed())+'</b></div><div class="sum"><span>Est. resolution</span><b>'+fmt(est)+'</b></div><div class="sum"><span>Dispute ref ID</span><b>ZD-456781319</b></div></div></div>'+(k==='settled'?'':'<div class="foot"><button class="btn pri" type="button" data-go="disputes" data-cancel>Cancel dispute</button></div>')}
+function drawRail(){var g='',h='';order.forEach(function(k,i){if(meta[k][0]!==g){g=meta[k][0];h+='<div class="grp">'+g+'</div>'}h+='<button class="step'+(k===cur?' on':'')+'" type="button" data-jump="'+k+'"><i>'+(i+1)+'</i>'+meta[k][1]+'</button>'});$('rail').innerHTML=h}
+function draw(){
+ if(cur==='track'&&S.track!=='review')cur=S.track==='rejected'?'rejected':'settled';
+ $('screen').innerHTML=R[cur]();drawRail();var b=document.querySelector('.body');if(b)b.scrollTop=0}
+function go(k,push){if(push!==false&&k!==cur)stack.push(cur);if(k==='track'||k==='rejected'||k==='settled'){}cur=k;draw()}
+function read(){var g=function(i){var e=$(i);return e?e.value:null};
+ if($('f-cust'))S.custom=g('f-cust');if($('f-who'))S.who=g('f-who');if($('f-rel'))S.rel=g('f-rel');if($('f-oth'))S.other=g('f-oth');if($('f-pin'))S.pinLoc=g('f-pin')}
+document.addEventListener('input',function(e){if(e.target.id==='f-cust'){S.custom=e.target.value;var ok=disputed()>0&&parseFloat(S.custom)<=total();var n=$('amtNext');if(n)n.disabled=!ok;var er=$('amt-err');if(er)er.style.display=ok?'none':'block'}});
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-back],[data-go],[data-set],[data-tog],[data-jump],[data-edit],[data-up],[data-pickfile],[data-key],#reset,#submit,#agreeGo,#amtNext');if(!t)return;
+ read();var d=t.dataset;
+ if(t.id==='reset'){S=D0();stack=[];cur='menu';draw();return}
+ if(t.id==='agreeGo'){if(!$('agree').checked)return;S.ret=false;go('amount');return}
+ if(t.id==='amtNext'){if(t.disabled)return;go(nextOf('amount'));return}
+ if(t.id==='submit'){S.ret=false;S.submitted=true;S.track='review';S.blockedDone=false;go(fraud()?'block':'success');return}
+ if(t.hasAttribute('data-back')){S.ret=false;cur=stack.pop()||'menu';if(cur==='rejected'||cur==='settled')cur='track';draw();return}
+ if(d.jump){stack=[];S.ret=false;S.sheet=null;var js=jumpState[d.jump];if(js)Object.keys(js).forEach(function(k){S[k]=js[k]});if(d.jump==='success'||d.jump==='review'&&0){}
+  if(d.jump==='success'){S.blockedDone=false}S.pin='';cur=d.jump;draw();return}
+ if(d.set){var p=d.set.split('=');S[p[0]]=p[1]==='full'||isNaN(p[1])?p[1]:+p[1];draw();return}
+ if(d.tog!==undefined){var i=+d.tog,x=S.sel.indexOf(i);if(x>-1)S.sel.splice(x,1);else S.sel.push(i);S.sel.sort(function(a,b){return a-b});draw();return}
+ if(d.edit){S.ret=true;go(d.edit);return}
+ if(d.up!==undefined){S.sheetTarget=+d.up;S.sheet=1;draw();return}
+ if(d.pickfile){if(d.pickfile!=='no')S.receipt=Math.max(S.receipt,S.sheetTarget+1);S.sheet=null;draw();return}
+ if(d.key){if(d.key==='del')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=d.key;draw();if(S.pin.length===4){setTimeout(function(){if(cur!=='pinentry')return;S.pin='';S.blockedDone=true;stack.push('block');cur='success';draw()},350)}return}
+ if(d.go){if(d.hasOwnProperty('cancel')){S.submitted=false}if(d.hasOwnProperty('resub')){S.track='review'}if(d.hasOwnProperty('clear')){S.ret=false}
+  if(d.go==='track'&&S.track==='rejected'&&!d.hasOwnProperty('resub')){}
+  if(d.hasOwnProperty('skip')){S.blockedDone=false}go(d.go)}
+});
+draw();
+})();
+</script>
+</body>
+</html>
