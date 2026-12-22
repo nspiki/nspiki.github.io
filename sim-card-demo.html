@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordering a U.S. SIM card</title>
+<meta name="claude:search" content="Clickable phone prototype of a mobile app flow for ordering a U.S. SIM card: choose eSIM or physical, pick a carrier and plan, set travel date and delivery address, place the order, track delivery, then verify and activate. Orange and navy fintech app style with a step list beside the phone. Also known as a SIM card onboarding flow or app prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: step list on the left, one phone on the right. Orange for actions, navy for headings, green for success. */
+:root{--bg:#ececf0;--panel:#fff;--ink:#1b1b3a;--mute:#6b6b82;--line:#e4e4ec;--accent:#ff5c26;--accent-soft:#fff0ea;--ok:#1f9d63;--err:#d92d20;--font:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151c;--panel:#1f1f29;--ink:#f1f1f6;--mute:#9a9ab0;--line:#2e2e3b;--accent-soft:#3a2219}}
+:root[data-theme="dark"]{--bg:#15151c;--panel:#1f1f29;--ink:#f1f1f6;--mute:#9a9ab0;--line:#2e2e3b;--accent-soft:#3a2219}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.app{display:grid;grid-template-columns:300px 1fr;gap:32px;max-width:960px;margin:0 auto;padding:24px 16px;min-height:100%}
+.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-right:4px}
+.rail h1{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.rail p{margin:0 0 16px;color:var(--mute);font-size:13px;line-height:1.45}
+.grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:16px 0 6px}
+.rail button.step{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;color:var(--ink);font:500 13.5px var(--font);cursor:pointer}
+.rail button.step:hover{background:var(--panel)}
+.rail button.step.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.rail button.step i{font-style:normal;font-size:11px;color:var(--mute);width:18px;font-variant-numeric:tabular-nums}
+.opt{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:var(--mute)}
+.reset{margin-top:12px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);font:500 13px var(--font);cursor:pointer}
+.stage{display:flex;justify-content:center;align-items:flex-start}
+.phone{width:390px;height:780px;background:#fff;color:#1b1b3a;border-radius:44px;border:10px solid #111;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font-size:13px;font-weight:700}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 20px 16px}
+.foot{flex:none;padding:12px 20px 22px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:8px;padding:4px 14px;height:40px;flex:none}
+.top button{background:none;border:0;padding:6px;border-radius:8px;cursor:pointer;color:#1b1b3a;display:grid;place-items:center}
+.top .sp{flex:1}
+h2.t{font-size:24px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.015em}
+p.s{margin:0 0 16px;color:#6b6b82;font-size:14px;line-height:1.45}
+.btn{border:0;border-radius:10px;height:48px;font:700 13px var(--font);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;width:100%}
+.btn.pri{background:#ff5c26;color:#fff}.btn.pri:disabled{background:#ffc4b0;cursor:not-allowed}
+.btn.navy{background:#1b1b3a;color:#fff}
+.btn.ghost{background:none;color:#1b1b3a;height:36px;font-size:12px}
+.card{border:1px solid #e4e4ec;border-radius:14px;padding:14px;background:#fff;display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.card+.card{margin-top:10px}
+.card.sel{border-color:#ff5c26;box-shadow:0 0 0 2px #ffe0d4}
+.card .m{flex:1;min-width:0}.card b{display:block;font-size:15px}.card small{color:#6b6b82;font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.tag{display:inline-block;background:#dff5ea;color:#157a4b;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.ico{width:40px;height:40px;border-radius:10px;background:#fff0ea;display:grid;place-items:center;flex:none;color:#ff5c26}
+.price{color:#ff5c26;font-weight:700;font-size:20px}.price small{font-size:12px;color:#6b6b82;font-weight:500;display:inline}
+label.f{display:block;font-size:12px;color:#6b6b82;margin:12px 0 4px;font-weight:500}
+input.in,select.in{width:100%;height:46px;border:1px solid #d6d6e2;border-radius:10px;padding:0 12px;font:500 15px var(--font);color:#1b1b3a;background:#fff}
+input.in:focus,select.in:focus{outline:2px solid #ff5c26;outline-offset:0;border-color:#ff5c26}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero{background:linear-gradient(#fff0ea,#fff);border-radius:16px;padding:18px;display:grid;place-items:center;margin-bottom:14px}
+.steps{display:flex;flex-direction:column;gap:14px;margin:4px 0 8px}
+.steps div{display:flex;gap:12px;align-items:flex-start}.steps b{display:block;font-size:15px}.steps small{color:#6b6b82;font-size:13px}
+.prog{display:flex;gap:6px;margin:4px 0 14px}.prog span{flex:1;height:4px;border-radius:4px;background:#e4e4ec}.prog span.d{background:#ff5c26}
+.box{background:#f6f6fa;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
+.box.warn{background:#fff4e5;color:#8a4b00}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.sum span:first-child{color:#6b6b82}.sum b{text-align:right}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff0ea;color:#c23d0f;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px}
+.tabs{display:flex;gap:8px;margin:4px 0 12px}.tabs span{padding:6px 12px;border-radius:99px;background:#f0f0f5;font-size:12.5px;font-weight:600}.tabs span.on{background:#1b1b3a;color:#fff}
+.bal{background:#1b1b3a;color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}.bal small{opacity:.7;font-size:12px}.bal .n{font-size:30px;font-weight:700;margin:2px 0 8px}
+.bar{height:6px;border-radius:6px;background:#ffffff30}.bar i{display:block;height:100%;width:38%;background:#ff5c26;border-radius:6px}
+.promo{border-radius:16px;background:#fff0ea;padding:16px;display:flex;gap:10px;align-items:center;margin-bottom:14px}.promo p{margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.3}.promo button{background:#ff5c26;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:700 11.5px var(--font);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini div{border-radius:12px;height:92px;padding:10px;font-size:12px;font-weight:600;display:flex;align-items:flex-end}
+.nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid #eee;padding:8px 8px 18px;font-size:10.5px;color:#6b6b82}.nav span{display:grid;justify-items:center;gap:3px}.nav span.on{color:#ff5c26;font-weight:700}
+.sheet{position:absolute;inset:0;background:rgba(10,10,30,.55);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:24px 20px 24px;text-align:center}
+.sheet h3{margin:10px 0 4px;font-size:18px}.sheet p{margin:0 0 16px;color:#6b6b82;font-size:14px}
+.tl{margin:6px 0 14px}.tl div{display:flex;gap:12px;position:relative;padding-bottom:20px}.tl div:last-child{padding-bottom:0}
+.tl div::before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:#e4e4ec}.tl div:last-child::before{display:none}
+.tl i{width:18px;height:18px;border-radius:50%;border:2px solid #d0d0dc;background:#fff;flex:none;margin-top:1px}.tl .d i{background:#1f9d63;border-color:#1f9d63}
+.tl b{font-size:14.5px;display:block}.tl small{color:#6b6b82;font-size:12.5px}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center}
+.pulse{width:84px;height:84px;border-radius:50%;background:#dff5ea;display:grid;place-items:center;margin:16px 0 12px}
+.list a{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;font-size:15px;font-weight:500;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:2px solid #ff5c26;outline-offset:2px}
+.note{margin-top:12px;font-size:12px;color:var(--mute);line-height:1.4}
+@media (max-width:760px){.app{grid-template-columns:1fr}.rail{position:static;max-height:none}.rail .list-steps{display:flex;flex-wrap:wrap;gap:4px}.stage{order:-1}.phone{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <h1>Order a U.S. SIM card</h1>
+    <p>Click through the phone, or jump to any screen below. Choices carry from one screen to the next.</p>
+    <div id="rail"></div>
+    <label class="opt"><input type="checkbox" id="fail"> Make the order fail at the last step</label>
+    <button class="reset" id="reset" type="button">Restart flow</button>
+  </aside>
+  <main class="stage"><div class="phone" aria-live="polite"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="screen" id="screen"></div></div></main>
+</div>
+<script>
+(function(){
+var ic={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ close:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a9ab0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ sim:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><rect x="10" y="11" width="5" height="6" rx="1"/></svg>',
+ esim:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+ user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+ plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>',
+ check:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1f9d63" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ warn:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+ big:'<svg width="120" height="96" viewBox="0 0 120 96"><rect x="34" y="10" width="52" height="72" rx="8" fill="#ff5c26" opacity=".14"/><path d="M42 12h28l14 14v54H42z" fill="#fff" stroke="#ff5c26" stroke-width="3" stroke-linejoin="round"/><rect x="52" y="44" width="22" height="26" rx="4" fill="#ff5c26"/><path d="M52 52h22M52 60h22M63 44v26" stroke="#fff" stroke-width="2"/><circle cx="24" cy="22" r="3" fill="#ff5c26"/><circle cx="98" cy="74" r="4" fill="#ff5c26" opacity=".5"/></svg>'
+};
+var nav='<div class="nav"><span class="on">'+ic.plus+'Cards</span><span>'+ic.user+'My Zolve</span><span>'+ic.sim+'Rewards</span><span>'+ic.user+'More</span></div>';
+var S={type:'esim',carrier:'AT&T',plan:null,date:'2026-12-28',addr:{l1:'1500 10th Ave or 362 W 31st St',apt:'Apt 3',city:'Long Island',state:'New York',zip:'08543'},status:'none',failed:false,iccid:'8901 2603 2441 0872'};
+var plans={'AT&T':[['Basic',30,'5 GB data, unlimited talk and text','Best for short trips'],['Plus',40,'15 GB data, unlimited talk and text','Hotspot included'],['Unlimited',45,'Unlimited data, talk and text','Includes 10 GB hotspot']],
+ 'T-Mobile':[['Basic',35,'5 GB data, unlimited talk and text','Best for short trips'],['Plus',45,'20 GB data, unlimited talk and text','Hotspot included'],['Unlimited',50,'Unlimited data, talk and text','Includes 5 GB hotspot']],
+ 'Next':[['Basic',25,'3 GB data, unlimited talk and text','Lowest monthly price'],['Plus',35,'12 GB data, unlimited talk and text','Hotspot included'],['Unlimited',42,'Unlimited data, talk and text','Includes 5 GB hotspot']]};
+var order=['home','intro','type','carrier','plans','plan','date','addr','review','summary','done','tracking','status','verify','activate','congrats','manage'];
+var meta={home:['Order','Home with SIM offer'],intro:['Order','Get U.S. SIM card'],type:['Order','Choose your SIM card'],carrier:['Order','Choose carrier'],plans:['Order','Carrier plans'],plan:['Order','Plan details'],date:['Order','U.S. travel date'],addr:['Order','Add address'],review:['Order','Review address'],summary:['Order','Order summary'],done:['Order','Order confirmed'],tracking:['Track','Home with card in transit'],status:['Track','Card status'],verify:['Activate','Verify SIM card'],activate:['Activate','Activate SIM card'],congrats:['Activate','SIM card activated'],manage:['Activate','Manage SIM card']};
+var cur='home',stack=[];
+var $=function(id){return document.getElementById(id)};
+function top(back,close){return '<div class="top">'+(back?'<button type="button" data-back aria-label="Back">'+ic.back+'</button>':'')+'<span class="sp"></span>'+(close?'<button type="button" data-go="home" aria-label="Close">'+ic.close+'</button>':'')+'</div>'}
+function scr(t,body,foot){return t+'<div class="body">'+body+'</div>'+(foot?'<div class="foot">'+foot+'</div>':'')}
+function prog(n){var s='';for(var i=1;i<=4;i++)s+='<span class="'+(i<=n?'d':'')+'"></span>';return '<div class="prog">'+s+'</div>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtDate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}}
+function homeBody(extra){
+ return '<div style="font-size:12px;color:#6b6b82">Hi,</div><div style="font-weight:700;font-size:18px;margin-bottom:10px">Nishanth</div>'
+ +'<div class="tabs"><span>Credit card</span><span>Debit card</span><span class="on">Bank</span></div>'
+ +'<div class="bal"><small>Remaining limit</small><div class="n">$1,200</div><div class="bar"><i></i></div></div>'
+ +extra
+ +'<div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#6b6b82;margin:4px 0 8px">DO MORE WITH ZOLVE</div>'
+ +'<div class="mini"><div style="background:#f3e6ff">Get a U.S. credit score</div><div style="background:#e0f1ff">Get a Zolve debit card</div></div>'}
+var R={
+home:function(){return scr('',homeBody('<div class="promo"><div style="flex:1"><p>Get a U.S. SIM card with prices as low as $30/month</p><button type="button" data-go="intro">Order SIM card</button></div>'+ic.big.replace('width="120" height="96"','width="64" height="52"')+'</div>')+nav,'')},
+intro:function(){return scr(top(1,1),'<div class="hero">'+ic.big+'</div><h2 class="t">Get U.S. SIM card</h2><p class="s">Order a U.S. SIM card and get it delivered to your home in India before you fly.</p><div class="steps"><div><span class="ico">'+ic.sim+'</span><span><b>Select your SIM</b><small>eSIM or physical SIM</small></span></div><div><span class="ico">'+ic.plus+'</span><span><b>Select the plan</b><small>Compare monthly plans from top carriers</small></span></div><div><span class="ico">'+ic.esim+'</span><span><b>Activate it</b><small>Switch it on when you land</small></span></div></div>','<button class="btn pri" type="button" data-go="type">Order SIM card</button><button class="btn ghost" type="button" data-go="verify">I already have a SIM card</button>')},
+type:function(){return scr(top(1,0),prog(1)+'<h2 class="t">Choose your SIM card</h2><p class="s">eSIM activates on your phone right away. A physical SIM is shipped to you.</p>'
+ +'<button type="button" class="card '+(S.type==='esim'?'sel':'')+'" data-set="type=esim"><span class="ico">'+ic.esim+'</span><span class="m"><b>eSIM<span class="tag">Recommended</span></b><small>Needs an eSIM-compatible phone</small></span></button>'
+ +'<button type="button" class="card '+(S.type==='physical'?'sel':'')+'" data-set="type=physical"><span class="ico">'+ic.sim+'</span><span class="m"><b>Physical SIM</b><small>Delivered to your address in India</small></span></button>','<button class="btn pri" type="button" data-go="carrier">Continue</button>')},
+carrier:function(){var h=S.type==='esim'?'Choose eSIM carrier':'Choose physical SIM carrier';var c=['AT&T','T-Mobile','Next'];
+ return scr(top(1,0),prog(2)+'<h2 class="t">'+h+'</h2><p class="s">Prices start at $'+plans[S.carrier][0][1]+'/month.</p>'+c.map(function(n){return '<button type="button" class="card '+(S.carrier===n?'sel':'')+'" data-set="carrier='+n+'"><span class="ico" style="font-weight:700;font-size:12px">'+(n==='AT&T'?'AT&T':n==='Next'?'NXT':'T')+'</span><span class="m"><b>'+n+(n==='AT&T'?'<span class="tag">Best coverage</span>':'')+'</b><small>From $'+plans[n][0][1]+'/month</small></span>'+ic.chev+'</button>'}).join(''),'<button class="btn pri" type="button" data-go="plans">View plans</button>')},
+plans:function(){return scr(top(1,0),'<h2 class="t">'+esc(S.carrier)+' plans</h2><p class="s">Pick a monthly plan. You can change it after you land.</p>'+plans[S.carrier].map(function(p,i){return '<button type="button" class="card" data-pick="'+i+'"><span class="m"><b>'+p[0]+(i===0?'<span class="tag">Popular</span>':'')+'</b><small>'+p[2]+'</small></span><span class="price">$'+p[1]+'<small>/mo</small></span></button>'}).join(''),'')},
+plan:function(){var p=plans[S.carrier][S.plan||0];return scr(top(1,1),'<h2 class="t">'+p[0]+' plan</h2><div class="price" style="margin-bottom:14px">$'+p[1]+'<small>/month</small></div><div class="box"><b>'+esc(S.carrier)+'</b> · '+(S.type==='esim'?'eSIM':'Physical SIM')+'</div><div class="sum"><span>Data</span><b>'+p[2].split(',')[0]+'</b></div><div class="sum"><span>Talk and text</span><b>Unlimited</b></div><div class="sum"><span>Coverage</span><b>Nationwide</b></div><div class="sum"><span>Contract</span><b>None, cancel anytime</b></div><div class="sum"><span>Note</span><b>'+p[3]+'</b></div>','<button class="btn pri" type="button" data-go="date">Proceed with this plan</button>')},
+date:function(){return scr(top(1,0),prog(3)+'<h2 class="t">Your U.S. travel date</h2><p class="s">We time delivery so your SIM arrives before you leave.</p><label class="f" for="d-date">Travel date</label><input class="in" id="d-date" type="date" value="'+S.date+'"><div class="box" style="margin-top:14px">Plan billing starts only after you activate the SIM.</div>','<button class="btn pri" type="button" data-go="addr">Continue</button>')},
+addr:function(){var a=S.addr;return scr(top(1,0),prog(3)+'<h2 class="t">Add address</h2><p class="s">Where should we deliver your SIM card?</p><label class="f" for="a-l1">Address line 1</label><input class="in" id="a-l1" value="'+esc(a.l1)+'"><label class="f" for="a-apt">Apartment, suite, floor</label><input class="in" id="a-apt" value="'+esc(a.apt)+'"><label class="f" for="a-city">City</label><input class="in" id="a-city" value="'+esc(a.city)+'"><div class="row2"><div><label class="f" for="a-state">State</label><input class="in" id="a-state" value="'+esc(a.state)+'"></div><div><label class="f" for="a-zip">Zip code</label><input class="in" id="a-zip" value="'+esc(a.zip)+'"></div></div>','<button class="btn navy" type="button" id="addr-ok">Confirm</button>')},
+review:function(){var a=S.addr;return scr(top(1,0),prog(4)+'<h2 class="t">Review address</h2><div class="box"><b>Delivery address</b><br>'+esc(a.l1)+'<br>'+esc(a.apt)+'<br>'+esc(a.city)+', '+esc(a.state)+' '+esc(a.zip)+'</div><div class="box warn">Delivery to this address takes 5 to 7 business days.</div>','<button class="btn pri" type="button" data-go="summary">Confirm</button><button class="btn ghost" type="button" data-go="addr">Edit address</button>')},
+summary:function(){var p=plans[S.carrier][S.plan||0],a=S.addr;return scr(top(1,0),prog(4)+'<h2 class="t">Order summary</h2><p class="s">Check the details before you place the order.</p><div class="sum"><span>SIM</span><b>'+esc(S.carrier)+' '+(S.type==='esim'?'eSIM':'physical SIM')+'</b></div><div class="sum"><span>Plan</span><b>'+p[0]+' · $'+p[1]+'/mo</b></div><div class="sum"><span>Travel date</span><b>'+fmtDate(S.date)+'</b></div><div class="sum"><span>Deliver to</span><b>'+esc(a.city)+', '+esc(a.state)+' '+esc(a.zip)+'</b></div><div class="sum"><span>Due today</span><b>$0</b></div>'+(S.failed?'<div class="sheet" id="sheet"><div>'+ic.warn+'<h3>Failed to place order</h3><p>Something went wrong on our side. Your card was not charged.</p><button class="btn pri" type="button" data-go="summary" data-clear>Retry</button></div></div>':''),'<button class="btn pri" type="button" id="place">Place order</button>')},
+done:function(){return scr(top(0,1),'<div class="center"><div class="pulse">'+ic.check+'</div><h2 class="t">Your SIM card order has been confirmed</h2><p class="s">We will email you tracking details. Expected delivery in 5 to 7 business days.</p></div><div class="box"><b>'+esc(S.carrier)+'</b> · '+plans[S.carrier][S.plan||0][0]+' plan<br>Order #ZS-20418</div>','<button class="btn pri" type="button" data-go="tracking" data-ship>Done</button><button class="btn ghost" type="button" data-go="status" data-ship>Check delivery status</button>')},
+tracking:function(){return scr('',homeBody('<div class="promo" style="background:#f6f6fa;display:block"><b style="font-size:14px">'+esc(S.carrier)+' SIM card</b><div style="font-size:12.5px;color:#6b6b82;margin:2px 0 10px">In transit · arriving in 3 days</div><button type="button" data-go="status">Track delivery</button></div>')+nav,'')},
+status:function(){return scr(top(1,0),'<h2 class="t">Card status</h2><div class="box"><b>'+esc(S.carrier)+' SIM card</b><br>Delivering to '+esc(S.addr.l1)+', '+esc(S.addr.city)+'</div><div class="tl"><div class="d"><i></i><span><b>Preparing</b><small>Your SIM card is being packed</small></span></div><div class="d"><i></i><span><b>In transit</b><small>Out for delivery to your city</small></span></div><div><i></i><span><b>Delivered</b><small>Expected in 3 days</small></span></div></div>','<div class="note" style="margin:0 0 4px">Already received the card?</div><button class="btn navy" type="button" data-go="verify">Verify SIM card</button>')},
+verify:function(){return scr(top(1,0),'<h2 class="t">Verify SIM card</h2><p class="s">Enter the details printed on the back of your SIM card holder.</p><label class="f" for="v-car">Carrier</label><select class="in" id="v-car"><option>'+esc(S.carrier)+'</option><option>AT&T</option><option>T-Mobile</option><option>Next</option></select><label class="f" for="v-iccid">SIM card number (ICCID)</label><input class="in" id="v-iccid" inputmode="numeric" value="'+esc(S.iccid)+'" placeholder="19 to 20 digits"><div class="box" style="margin-top:14px">The number is on the back of the SIM card, under the barcode.</div>','<button class="btn pri" type="button" data-go="activate">Submit</button><button class="btn ghost" type="button" data-go="status">I have not received my SIM card</button>')},
+activate:function(){return scr(top(1,0),'<h2 class="t">Activate SIM card</h2><p class="s">Insert the SIM, then confirm these details to switch on your plan.</p><label class="f" for="x-iccid">SIM card number</label><input class="in" id="x-iccid" value="'+esc(S.iccid)+'" readonly><label class="f" for="x-imei">Phone IMEI</label><input class="in" id="x-imei" value="3560 8812 0914 477" readonly><div class="box warn" style="margin-top:14px">Activate only after you land in the U.S. Billing starts on activation.</div><div class="tl" style="margin-top:12px"><div class="d"><i></i><span><b>Open phone settings</b></span></div><div class="d"><i></i><span><b>Insert the SIM card</b></span></div><div class="d"><i></i><span><b>Your SIM is ready to activate</b></span></div></div>','<button class="btn pri" type="button" data-go="congrats">Activate</button>')},
+congrats:function(){return scr(top(0,1),'<div class="center"><div class="pulse">'+ic.check+'</div><h2 class="t">Congratulations!</h2><p class="s">Your SIM card is activated.</p></div><div class="box"><b>What to do next</b><br>1. Tap Mobile Data in settings<br>2. Choose '+esc(S.carrier)+' as your line<br>3. Turn on roaming only if you need it</div>','<button class="btn pri" type="button" data-go="manage">Go to profile</button>')},
+manage:function(){return scr('<div class="center" style="padding-top:8px"><div style="width:56px;height:56px;border-radius:50%;background:#fff0ea;display:grid;place-items:center;color:#ff5c26">'+ic.user+'</div><b style="margin-top:8px">Nishanth</b></div>','<div class="list" style="margin-top:16px"><a>Profile'+ic.chev+'</a><a>Credit score'+ic.chev+'</a><a>SIM card <span class="chip">Active</span></a><a>Manage SIM card'+ic.chev+'</a><a>Chat with us'+ic.chev+'</a></div>'+nav,'')}
+};
+function drawRail(){var g='',h='';order.forEach(function(k,i){if(meta[k][0]!==g){g=meta[k][0];h+='<div class="grp">'+g+'</div>'}h+='<button class="step'+(k===cur?' on':'')+'" type="button" data-jump="'+k+'"><i>'+(i+1)+'</i>'+meta[k][1]+'</button>'});$('rail').innerHTML=h}
+function draw(){$('screen').innerHTML=R[cur]();drawRail();var b=document.querySelector('.body');if(b)b.scrollTop=0}
+function go(k,push){if(push!==false&&k!==cur)stack.push(cur);cur=k;draw()}
+function readForms(){var g=function(i){var e=$(i);return e?e.value:null};
+ if($('d-date'))S.date=g('d-date')||S.date;
+ if($('a-l1')){S.addr={l1:g('a-l1'),apt:g('a-apt'),city:g('a-city'),state:g('a-state'),zip:g('a-zip')}}
+ if($('v-iccid'))S.iccid=g('v-iccid')}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-back],[data-go],[data-set],[data-pick],[data-jump],#place,#addr-ok,#reset');if(!t)return;
+ readForms();
+ if(t.id==='reset'){S.type='esim';S.carrier='AT&T';S.plan=null;S.failed=false;stack=[];go('home',false);return}
+ if(t.id==='place'){if($('fail').checked&&!S.failed){S.failed=true;draw();return}S.failed=false;go('done');return}
+ if(t.id==='addr-ok'){go('review');return}
+ if(t.hasAttribute('data-back')){cur=stack.pop()||'home';draw();return}
+ if(t.dataset.jump){stack=[];go(t.dataset.jump,false);return}
+ if(t.dataset.set){var p=t.dataset.set.split('=');S[p[0]]=p[1];draw();return}
+ if(t.dataset.pick!==undefined){S.plan=+t.dataset.pick;go('plan');return}
+ if(t.hasAttribute('data-clear'))S.failed=false;
+ if(t.dataset.go){if(t.hasAttribute('data-ship'))S.status='ship';go(t.dataset.go)}
+});
+$('fail').addEventListener('change',function(){if(!this.checked&&S.failed){S.failed=false;if(cur==='summary')draw()}});
+draw();
+})();
+</script>
+</body>
+</html>
