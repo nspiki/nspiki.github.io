@@ -35,7 +35,7 @@ Interactive demos, all with synthetic data:
 - **Talk, learn, iterate:** I speak with the people using a product at each stage and take their feedback into the next version.
 ## 📸 Beyond work
 
-On weekends and in my free time I'm a [photographer](https://www.instagram.com/nspiki/) and a [polyglot](https://letterboxd.com/nspiki/).
+On weekends and in my free time I'm a [photographer <img src="https://cdn.simpleicons.org/instagram/E4405F" height="16" alt="Instagram">](https://www.instagram.com/nspiki/) and a [polyglot <img src="https://cdn.simpleicons.org/letterboxd/00D735" height="16" alt="Letterboxd">](https://letterboxd.com/nspiki/).
 
 ## 🤝 Contact
 
