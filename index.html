@@ -191,7 +191,10 @@
     .contact > * { position: relative; }
     .contact h2 { color: #fff; font-size: clamp(26px, 4vw, 36px); }
     .contact p { color: #9aa4bd; max-width: 480px; margin: 12px auto 24px; }
-    .contact p.beyond { margin: 28px auto 0; font-size: 14px; }
+    .contact p.beyond { margin: 28px auto 0; font-size: 14px; max-width: none; white-space: nowrap; }
+    .contact p.beyond a { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+    .contact p.beyond .soc { flex: none; }
+    @media (max-width: 720px) { .contact p.beyond { white-space: normal; } }
     .contact p.beyond a { color: var(--gold); border-bottom: 1px dashed rgba(255,201,51,.6); }
     .contact p.beyond a:hover { color: #fff; border-bottom-style: solid; }
     footer { background: var(--night); color: #6f7a97; text-align: center; padding: 22px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
@@ -572,7 +575,7 @@
     <h2>Let's build something great</h2>
     <p>Open to conversations about product, AI automation and fintech.</p>
     <a class="btn solid" href="mailto:nishanthpiccolo@gmail.com">nishanthpiccolo@gmail.com</a>
-    <p class="beyond">Beyond work: on weekends and in my free time I'm a <a href="https://www.instagram.com/nspiki/" target="_blank" rel="noopener">photographer</a> and a <a href="https://letterboxd.com/nspiki/" target="_blank" rel="noopener">polyglot</a>.</p>
+    <p class="beyond">Beyond work: on weekends and in my free time I'm a <a href="https://www.instagram.com/nspiki/" target="_blank" rel="noopener">photographer<svg class="soc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a> and a <a href="https://letterboxd.com/nspiki/" target="_blank" rel="noopener">polyglot<svg class="soc" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5.2" cy="12" r="4.2" fill="#ff8000"/><circle cx="18.8" cy="12" r="4.2" fill="#40bcf4"/><circle cx="12" cy="12" r="4.2" fill="#00e054"/></svg></a>.</p>
   </div>
 
   <footer>&copy; 2026 NISHANTH GOTTUMUKKALA &middot; PRODUCT MANAGER &middot; BENGALURU</footer>
