@@ -123,10 +123,10 @@
     .frame:hover { border-color: rgba(255,122,26,.5); box-shadow: 0 14px 44px rgba(255,122,26,.14); }
     .frame::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; z-index: 2; background: linear-gradient(90deg, var(--orange), var(--gold), var(--blue)); }
     .frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
-    .scaler { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f8fafc; }
-    .frame iframe.app { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; max-width: none; aspect-ratio: auto; transform-origin: 0 0; transform: scale(var(--s, .49)); background: #f8fafc; }
+    .scaler { position: relative; aspect-ratio: var(--w, 1280) / var(--h, 720); overflow: hidden; background: #f8fafc; }
+    .frame iframe.app { position: absolute; left: 0; top: 0; width: calc(var(--w, 1280) * 1px); height: calc(var(--h, 720) * 1px); max-width: none; aspect-ratio: auto; transform-origin: 0 0; transform: scale(var(--s, .5)); background: #f8fafc; }
     @media (max-width: 860px) {
-      .scaler { aspect-ratio: auto; height: 560px; }
+      .scaler { aspect-ratio: auto; height: calc(var(--mh, 560) * 1px); }
       .frame iframe.app { width: 100%; height: 100%; transform: none; }
     }
     .hint a { color: var(--orange-d); border-bottom: 1px dashed var(--orange); }
@@ -323,7 +323,7 @@
         </div>
         <div class="p-main">
           <div class="frame">
-            <div class="scaler" id="scaler">
+            <div class="scaler" data-w="1280" style="--w:1280;--h:720">
               <iframe class="app" src="ticketing-demo.html"
                       title="Unified Ticketing Platform live demo" loading="lazy"></iframe>
             </div>
@@ -336,7 +336,7 @@
         <div class="p-side">
           <span class="p-num">02</span>
           <h3>SIM Card</h3>
-          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
+          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive prototype</span></div>
           <div class="points-label">Summary</div>
           <ul class="points">
             <li>Evolved the process in stages, from a manual flow to a Google Form to a fully in-app experience, speaking with the people using it at each stage to learn where they got stuck and taking their feedback into the next version.</li>
@@ -347,10 +347,12 @@
         </div>
         <div class="p-main">
           <div class="frame">
-            <iframe src="https://embed.figma.com/proto/2KNz985oF5L4abF7FN4ddq/Untitled?node-id=1-3421&p=f&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A4245&embed-host=share"
-                    title="SIM Card prototype" allowfullscreen loading="lazy"></iframe>
+            <div class="scaler" data-w="1000" style="--w:1000;--h:840;--mh:780">
+              <iframe class="app" src="sim-card-demo.html"
+                      title="SIM Card ordering flow, interactive prototype" loading="lazy"></iframe>
+            </div>
           </div>
-          <div class="hint">// click inside the prototype to explore the flow</div>
+          <div class="hint">// click through the phone, or jump to any screen from the list &middot; <a href="sim-card-demo.html" target="_blank" rel="noopener">open full screen</a></div>
         </div>
       </div>
 
@@ -358,7 +360,7 @@
         <div class="p-side">
           <span class="p-num">03</span>
           <h3>Raise Dispute Flow</h3>
-          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
+          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive prototype</span></div>
           <div class="points-label">Summary</div>
           <ul class="points">
             <li>Moved dispute intake from a manual PDF form to a fully in-app flow.</li>
@@ -369,10 +371,12 @@
         </div>
         <div class="p-main">
           <div class="frame">
-            <iframe src="https://embed.figma.com/proto/2KNz985oF5L4abF7FN4ddq/Portfolio?node-id=38-9231&p=f&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=38%3A9976&show-proto-sidebar=1&embed-host=share"
-                    title="Raise Dispute Flow prototype" allowfullscreen loading="lazy"></iframe>
+            <div class="scaler" data-w="1000" style="--w:1000;--h:840;--mh:780">
+              <iframe class="app" src="dispute-demo.html"
+                      title="Raise a card dispute, interactive prototype" loading="lazy"></iframe>
+            </div>
           </div>
-          <div class="hint">// use the sidebar inside the prototype to jump between screens</div>
+          <div class="hint">// click through the phone, or jump to any screen from the list &middot; <a href="dispute-demo.html" target="_blank" rel="noopener">open full screen</a></div>
         </div>
       </div>
 
@@ -380,7 +384,7 @@
         <div class="p-side">
           <span class="p-num">04</span>
           <h3>Dispute Workflow Interface</h3>
-          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
+          <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive prototype</span></div>
           <div class="points-label">Summary</div>
           <ul class="points">
             <li>Internal workspace for the team that reviews and resolves disputes and chargebacks.</li>
@@ -391,10 +395,12 @@
         </div>
         <div class="p-main">
           <div class="frame">
-            <iframe src="https://embed.figma.com/proto/2KNz985oF5L4abF7FN4ddq/Portfolio?node-id=128-11699&p=f&scaling=contain&content-scaling=responsive&page-id=1%3A1858&starting-point-node-id=128%3A11699&embed-host=share"
-                    title="Project 3 prototype" allowfullscreen loading="lazy"></iframe>
+            <div class="scaler" data-w="1280" style="--w:1280;--h:720;--mh:640">
+              <iframe class="app" src="dispute-ops-demo.html"
+                      title="Dispute Workflow Interface, interactive prototype" loading="lazy"></iframe>
+            </div>
           </div>
-          <div class="hint">// use the sidebar inside the prototype to jump between screens</div>
+          <div class="hint">// internal operations tool with synthetic data &middot; filter the queue, open a dispute, approve or reject &middot; <a href="dispute-ops-demo.html" target="_blank" rel="noopener">open full screen</a></div>
         </div>
       </div>
     </section>
@@ -629,15 +635,14 @@
       }, 2800);
     })();
 
-    // Fit the ticketing demo (rendered at 1280px wide) to its frame
-    (function () {
-      var sc = document.getElementById('scaler');
-      if (!sc) return;
-      function fit() { sc.style.setProperty('--s', (sc.clientWidth / 1280).toFixed(4)); }
+    // Fit each live demo (rendered at its own desktop size) to its frame
+    document.querySelectorAll('.scaler').forEach(function (sc) {
+      var w = parseFloat(sc.getAttribute('data-w')) || 1280;
+      function fit() { sc.style.setProperty('--s', (sc.clientWidth / w).toFixed(4)); }
       fit();
       window.addEventListener('resize', fit);
       if ('ResizeObserver' in window) new ResizeObserver(fit).observe(sc);
-    })();
+    });
 
     // Active nav link
     var links = document.querySelectorAll('.links a');
