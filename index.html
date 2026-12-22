@@ -63,6 +63,13 @@
 
     .hero { position: relative; display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; align-items: center; }
     .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+    .swap { display: inline-grid; vertical-align: top; }
+    .swap > span { grid-area: 1 / 1; white-space: nowrap; clip-path: inset(0 0 100% 0); }
+    .swap > span.on { clip-path: inset(0 0 0 0); }
+    .swap > span.in { animation: wipeIn .7s cubic-bezier(.65,0,.35,1) forwards; }
+    .swap > span.out { animation: wipeOut .7s cubic-bezier(.65,0,.35,1) forwards; }
+    @keyframes wipeIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes wipeOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
     .hero h1 { font-size: clamp(38px, 6.4vw, 64px); line-height: 1.04; color: #fff; font-weight: 700; letter-spacing: -.035em; }
     .hero h1 span { color: var(--orange); }
     .role { font-size: clamp(16px, 2vw, 20px); color: #aab4cf; margin: 16px 0 20px; }
@@ -116,6 +123,8 @@
     .frame:hover { border-color: rgba(255,122,26,.5); box-shadow: 0 14px 44px rgba(255,122,26,.14); }
     .frame::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; z-index: 2; background: linear-gradient(90deg, var(--orange), var(--gold), var(--blue)); }
     .frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
+    .frame iframe.app { aspect-ratio: auto; height: min(78vh, 760px); min-height: 520px; background: #f8fafc; }
+    .hint a { color: var(--orange-d); border-bottom: 1px dashed var(--orange); }
     .hint { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
 
     /* EXPERIENCE */
@@ -136,13 +145,17 @@
     .path b.now { border-color: #ffd9bd; background: #fff7f0; color: #b24a00; }
     .path i { font-style: normal; color: var(--orange); }
     .roles { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .role { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 14px 24px; background: var(--paper); overflow: hidden; }
-    .role::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--orange), var(--gold)); }
+    .roles .role { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 14px 24px; background: var(--paper); overflow: hidden; }
+    .roles .role::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--orange), var(--gold)); }
     .role-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
     .role h4 { font-family: var(--head); font-weight: 600; font-size: 18px; color: var(--night); margin: 0; letter-spacing: -.01em; }
     .job ul { margin: 12px 0 0; padding-left: 18px; }
     .job li { margin-bottom: 7px; color: #374151; }
     .job li::marker { color: var(--orange); }
+    .job li a.xref { color: inherit; border-bottom: 1px dashed var(--orange); transition: color .2s, border-color .2s; }
+    .job li a.xref::after { content: " \2192"; color: var(--orange); }
+    .job li a.xref.inline::after { content: none; }
+    .job li a.xref:hover { color: var(--orange-d); border-bottom-style: solid; }
 
     /* EDUCATION */
     #education { background: var(--paper); }
@@ -236,7 +249,7 @@
     <div class="wrap">
       <div class="hero">
         <div class="rv">
-          <div class="kicker">Product Manager</div>
+          <div class="kicker"><span class="swap" id="swap"><span class="on">Product Manager</span><span>Operations Manager</span><span>Generalist</span></span></div>
           <h1>Nishanth<br><span>Gottumukkala</span></h1>
           <div class="role">Fintech &middot; AI automation &middot; Operations</div>
           <p class="tagline">I build and scale customer-facing products, AI-powered automation and operational platforms, turning messy business problems into products people actually use.</p>
@@ -288,19 +301,41 @@
     <div class="wrap">
       <div class="label">01 &mdash; Projects</div>
       <h2 class="title">Selected work</h2>
-      <p class="sub">Interactive Figma prototypes. Click through the screens right inside each frame.</p>
+      <p class="sub">A live product demo and interactive Figma prototypes. Click through each one right inside its frame.</p>
 
-      <div class="project rv">
+      <div class="project rv" id="project-unified-ticketing">
         <div class="p-side">
           <span class="p-num">01</span>
+          <h3>Unified Ticketing Platform</h3>
+          <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">AI-built</span><span class="p-tag">Live demo</span></div>
+          <div class="points-label">Summary</div>
+          <ul class="points">
+            <li>Designed, built and launched an AI-powered unified ticketing platform in a 48-hour hackathon, using Cursor AI, Claude, Bolt and Google AI Studio.</li>
+            <li>Brought tickets from different sources into one portal, with role-based access (RBAC) and modular workflows.</li>
+            <li>Increased ticket throughput by 16% (215 to 250 a day).</li>
+            <li>Reduced average resolution time by 50% (6 to 3 minutes).</li>
+          </ul>
+        </div>
+        <div class="p-main">
+          <div class="frame">
+            <iframe class="app" src="unified-ticketing/index.html"
+                    title="Unified Ticketing Platform live demo" loading="lazy"></iframe>
+          </div>
+          <div class="hint">// live demo with synthetic data &middot; sign in with a demo account from the login screen &middot; <a href="unified-ticketing/index.html" target="_blank" rel="noopener">open full screen</a></div>
+        </div>
+      </div>
+
+      <div class="project rv" id="project-sim-card">
+        <div class="p-side">
+          <span class="p-num">02</span>
           <h3>SIM Card</h3>
           <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
           <div class="points-label">Summary</div>
-          <!-- PROJECT 1 SUMMARY: replace these placeholder bullets with your own points -->
           <ul class="points">
-            <li>Add summary point 1 here</li>
-            <li>Add summary point 2 here</li>
-            <li>Add summary point 3 here</li>
+            <li>Evolved the process in stages, from a manual flow to a Google Form to a fully in-app experience, speaking with the people using it at each stage to learn where they got stuck and taking their feedback into the next version.</li>
+            <li>Moved order placement from a sales agent entering orders manually to automated placement through an API.</li>
+            <li>Mapped each step of the customer flow and removed anything that did not help the user finish.</li>
+            <li>Defined the requirements and screen logic so Engineering and Operations could review before build.</li>
           </ul>
         </div>
         <div class="p-main">
@@ -312,17 +347,17 @@
         </div>
       </div>
 
-      <div class="project rv">
+      <div class="project rv" id="project-raise-dispute">
         <div class="p-side">
-          <span class="p-num">02</span>
+          <span class="p-num">03</span>
           <h3>Raise Dispute Flow</h3>
           <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
           <div class="points-label">Summary</div>
-          <!-- PROJECT 2 SUMMARY: replace these placeholder bullets with your own points -->
           <ul class="points">
-            <li>Add summary point 1 here</li>
-            <li>Add summary point 2 here</li>
-            <li>Add summary point 3 here</li>
+            <li>Moved dispute intake from a manual PDF form to a fully in-app flow.</li>
+            <li>Designed separate questionnaires for each dispute type, so customers only give the information required, as efficiently as possible.</li>
+            <li>Designed the forms and email communications so Regulations E and Z are not violated.</li>
+            <li>Gives customers a clear picture of what is happening with their dispute at every stage.</li>
           </ul>
         </div>
         <div class="p-main">
@@ -334,17 +369,17 @@
         </div>
       </div>
 
-      <div class="project rv">
+      <div class="project rv" id="project-dispute-workflow">
         <div class="p-side">
-          <span class="p-num">03</span>
+          <span class="p-num">04</span>
           <h3>Dispute Workflow Interface</h3>
           <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Figma prototype</span></div>
           <div class="points-label">Summary</div>
-          <!-- PROJECT 3 SUMMARY: replace these placeholder bullets with your own points -->
           <ul class="points">
-            <li>Add summary point 1 here</li>
-            <li>Add summary point 2 here</li>
-            <li>Add summary point 3 here</li>
+            <li>Internal workspace for the team that reviews and resolves disputes and chargebacks.</li>
+            <li>Built for high daily volume (120+ dispute cases a day), with clear queues and case status.</li>
+            <li>Puts the case details, customer context and next action on one screen to speed up resolution.</li>
+            <li>Designed to keep every case inside its SLA and compliant with Regulations E and Z.</li>
           </ul>
         </div>
         <div class="p-main">
@@ -384,9 +419,9 @@
               </div>
               <div class="results"><span>+47% card activations</span><span>+20% payment collections</span><span>&minus;50% resolution time</span><span>+16% ticket throughput</span></div>
               <ul>
-                <li>Designed, built, and launched an AI-powered unified ticketing platform using Cursor AI, Claude, Bolt, and Google AI Studio in a 48-hour hackathon, implementing RBAC and modular workflows that increased ticket throughput by 16% (215&rarr;250/day) and reduced average resolution time by 50% (6&rarr;3 minutes).</li>
+                <li>Designed, built, and launched an <a class="xref inline" href="#project-unified-ticketing">AI-powered unified ticketing platform</a> using Cursor AI, Claude, Bolt, and Google AI Studio in a 48-hour hackathon, implementing RBAC and modular workflows that increased ticket throughput by 16% (215&rarr;250/day) and reduced average resolution time by 50% (6&rarr;3 minutes).</li>
                 <li>Led the strategy, design, and rollout of AI voice bots for card activation, card delivery tracking, and payment reminders, increasing card activations by 47% and payment collections by 20%.</li>
-                <li>Owned end-to-end delivery of Card Replacement, Product Ordering, and Dispute Processing products, leading product discovery, vendor selection, API integrations, UAT, rollout, and post-launch optimization.</li>
+                <li>Owned end-to-end delivery of Card Replacement, <a class="xref inline" href="#project-sim-card">Product Ordering</a>, and <a class="xref inline" href="#project-dispute-workflow">Dispute Processing</a> products, leading product discovery, vendor selection, API integrations, UAT, rollout, and post-launch optimization.</li>
                 <li>Owned product execution for customer-facing financial products, partnering with Engineering, Operations, Risk, Compliance, and external vendors.</li>
                 <li>Translated customer and operational insights into product requirements and roadmap priorities, improving customer experience, compliance, and operational efficiency.</li>
               </ul>
@@ -402,8 +437,8 @@
                 <li>Led Business Operations, Fraud &amp; Risk, and Dispute &amp; Chargebacks teams comprising 30+ professionals.</li>
                 <li>Reduced SLA violations by 80% and improved average resolution time from 48 hours to 4 hours through workflow automation and process redesign.</li>
                 <li>Established KPI, KRA, and SLA frameworks that improved operational performance, accountability, and regulatory compliance.</li>
-                <li>Improved dispute operations by achieving 100% compliance with Regulations E &amp; Z while managing 120+ dispute cases daily.</li>
-                <li>Spearheaded a service monetization initiative that generated $30K+ in annual revenue by transforming a free service into a paid offering.</li>
+                <li><a class="xref inline" href="#project-dispute-workflow">Improved dispute operations</a> by achieving 100% compliance with Regulations E &amp; Z while managing 120+ dispute cases daily.</li>
+                <li>Spearheaded a <a class="xref inline" href="#project-sim-card">service monetization initiative</a> that generated $30K+ in annual revenue by transforming a free service into a paid offering.</li>
                 <li>Increased referral rates from 1.5&times; to 2.5&times; through customer journey optimization and key account management initiatives.</li>
                 <li>Reduced card delivery failures to 0% and lowered return file rates from 7.8% to 2.7% through address verification enhancements.</li>
               </ul>
@@ -572,6 +607,20 @@
         sparks.appendChild(s);
       }
     }
+
+    // Rotating title with a wipe-down transition
+    (function () {
+      var box = document.getElementById('swap');
+      if (!box || reduce) return;
+      var words = box.children, i = 0;
+      setInterval(function () {
+        var cur = words[i], next = words[(i + 1) % words.length];
+        cur.className = 'out';
+        next.className = 'in';
+        setTimeout(function () { cur.className = ''; next.className = 'on'; }, 720);
+        i = (i + 1) % words.length;
+      }, 2800);
+    })();
 
     // Active nav link
     var links = document.querySelectorAll('.links a');
