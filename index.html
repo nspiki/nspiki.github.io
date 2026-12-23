@@ -239,6 +239,27 @@
     .contact p.beyond a:hover { color: #fff; border-bottom-style: solid; }
     footer { background: var(--night); color: #6f7a97; text-align: center; padding: 22px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
 
+
+    /* ALL PROJECTS: its own tab, only reachable from the top bar */
+    #all-projects { display: none; background: var(--paper); min-height: 80vh; }
+    body.view-all #all-projects { display: block; }
+    body.view-all #about, body.view-all #projects, body.view-all #experience, body.view-all #education, body.view-all #skills, body.view-all .beam, body.view-all .contact { display: none; }
+    .ap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .ap-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s, transform .3s, box-shadow .3s; }
+    .ap-card:hover { border-color: rgba(255,122,26,.5); transform: translateY(-3px); box-shadow: 0 14px 40px rgba(255,122,26,.12); }
+    .ap-thumb { display: block; position: relative; border-bottom: 1px solid var(--line); }
+    .thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f8fafc; }
+    .thumb iframe { position: absolute; left: 0; top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border: 0; pointer-events: none; transform-origin: 0 0; transform: scale(var(--s, .4)); background: #f8fafc; }
+    .ap-body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .ap-body h3 { font-size: 21px; color: var(--night); margin: 0; }
+    .ap-body p { margin: 0; color: #4b5563; font-size: 15px; }
+    .ap-actions { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+    .ap-actions .btn { display: inline-block; background: linear-gradient(90deg, var(--orange), var(--gold)); color: #1a1205; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 999px; border: 0; }
+    .ap-actions .btn:hover { filter: brightness(1.05); }
+    .ap-more { font-size: 14px; color: var(--orange-d); border-bottom: 1px dashed var(--orange); }
+    .ap-more:hover { border-bottom-style: solid; }
+    @media (max-width: 860px) { .ap-grid { grid-template-columns: 1fr; } }
+
     /* REVEAL */
     .rv { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
     .rv.in { opacity: 1; transform: none; }
@@ -276,6 +297,14 @@
       .stat i { width: 100%; }
     }
   </style>
+<script>
+    // Education logos: try a few likely file names (GitHub Pages is case-sensitive), else hide
+    window.eduLogoFallback = function (img) {
+      var b = img.dataset.base, list = [b + '_Logo.png', b + '_logo.jpg', b + '_Logo.jpg', b + '_logo.svg', b + '_Logo.svg', b + '_logo.webp', b + '_Logo.webp'];
+      var n = +(img.dataset.n || 0);
+      if (n < list.length) { img.dataset.n = n + 1; img.src = list[n]; } else { img.style.display = 'none'; }
+    };
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -304,6 +333,7 @@
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>
         <a href="#skills">Skills</a>
+        <a href="#all-projects">All Projects</a>
       </div>
     </div>
   </nav>
@@ -667,6 +697,64 @@
     </div>
   </section>
 
+  <section id="all-projects">
+    <div class="wrap">
+      <div class="label">All Projects</div>
+      <h2 class="title">Every project, in one place</h2>
+      <p class="sub">Four product projects, each with a live, clickable demo.</p>
+      <div class="ap-grid">
+        <article class="ap-card rv">
+          <a class="ap-thumb" href="ticketing-demo.html" target="_blank" rel="noopener" aria-label="Open Unified Ticketing Platform live demo">
+            <div class="thumb" data-w="1280" style="--w:1280;--h:720"><iframe src="about:blank" data-src="ticketing-demo.html" title="Unified Ticketing Platform preview" tabindex="-1"></iframe></div>
+          </a>
+          <div class="ap-body">
+            <span class="p-num">01</span>
+            <h3>Unified Ticketing Platform</h3>
+            <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">AI-built</span><span class="p-tag">Live demo</span></div>
+            <p>AI-built portal that brings tickets from every source into one place, with role-based access and modular workflows. Throughput up 16%, resolution time down 50%.</p>
+            <div class="ap-actions"><a class="btn" href="ticketing-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-unified-ticketing">Read the summary &rarr;</a></div>
+          </div>
+        </article>
+        <article class="ap-card rv">
+          <a class="ap-thumb" href="sim-card-demo.html" target="_blank" rel="noopener" aria-label="Open SIM Card live demo">
+            <div class="thumb" data-w="1000" style="--w:1000;--h:840"><iframe src="about:blank" data-src="sim-card-demo.html" title="SIM Card preview" tabindex="-1"></iframe></div>
+          </a>
+          <div class="ap-body">
+            <span class="p-num">02</span>
+            <h3>SIM Card</h3>
+            <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive demo</span></div>
+            <p>Product ordering that moved from manual sales-agent orders to a Google form to in-app ordering placed through APIs.</p>
+            <div class="ap-actions"><a class="btn" href="sim-card-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-sim-card">Read the summary &rarr;</a></div>
+          </div>
+        </article>
+        <article class="ap-card rv">
+          <a class="ap-thumb" href="dispute-demo.html" target="_blank" rel="noopener" aria-label="Open Raise Dispute Flow live demo">
+            <div class="thumb" data-w="1000" style="--w:1000;--h:840"><iframe src="about:blank" data-src="dispute-demo.html" title="Raise Dispute Flow preview" tabindex="-1"></iframe></div>
+          </a>
+          <div class="ap-body">
+            <span class="p-num">03</span>
+            <h3>Raise Dispute Flow</h3>
+            <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive demo</span></div>
+            <p>Dispute intake moved from a PDF form to in-app, with separate questionnaires per flow and forms and emails built to stay within Regulations E and Z.</p>
+            <div class="ap-actions"><a class="btn" href="dispute-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-raise-dispute">Read the summary &rarr;</a></div>
+          </div>
+        </article>
+        <article class="ap-card rv">
+          <a class="ap-thumb" href="dispute-ops-demo.html" target="_blank" rel="noopener" aria-label="Open Dispute Workflow Interface live demo">
+            <div class="thumb" data-w="1280" style="--w:1280;--h:720"><iframe src="about:blank" data-src="dispute-ops-demo.html" title="Dispute Workflow Interface preview" tabindex="-1"></iframe></div>
+          </a>
+          <div class="ap-body">
+            <span class="p-num">04</span>
+            <h3>Dispute Workflow Interface</h3>
+            <div class="p-tags"><span class="p-tag">Operations</span><span class="p-tag">Interactive demo</span></div>
+            <p>Back-office interface for processing disputes, supporting 100% compliance with Regulations E and Z across 120+ cases a day.</p>
+            <div class="ap-actions"><a class="btn" href="dispute-ops-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-dispute-workflow">Read the summary &rarr;</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <div class="contact">
     <h2>Let's build something great</h2>
     <p>Open to conversations about product, AI automation and fintech.</p>
@@ -764,12 +852,6 @@
       window.addEventListener('load', top);
     })();
 
-    // Education logos: try a few likely file names (GitHub Pages is case-sensitive), else hide
-    function eduLogoFallback(img) {
-      var b = img.dataset.base, list = [b + '_Logo.png', b + '_logo.jpg', b + '_Logo.jpg', b + '_logo.svg', b + '_Logo.svg', b + '_logo.webp', b + '_Logo.webp'];
-      var n = +(img.dataset.n || 0);
-      if (n < list.length) { img.dataset.n = n + 1; img.src = list[n]; } else { img.style.display = 'none'; }
-    }
     // Experience: switch the section theme when each company's logo passes the middle of the screen
     (function () {
       var sec = document.getElementById('experience');
@@ -800,11 +882,43 @@
       pick();
     })();
 
+    // All Projects tab (a separate view, reached only from the top bar)
+    (function () {
+      var allNav = document.querySelector('.links a[href="#all-projects"]');
+      var loaded = false;
+      function fitThumbs() {
+        document.querySelectorAll('.thumb').forEach(function (t) {
+          t.style.setProperty('--s', (t.clientWidth / (parseFloat(t.getAttribute('data-w')) || 1280)).toFixed(4));
+        });
+      }
+      function show() {
+        document.body.classList.add('view-all');
+        if (!loaded) { loaded = true; document.querySelectorAll('.thumb iframe').forEach(function (f) { f.src = f.getAttribute('data-src'); }); }
+        fitThumbs();
+        document.querySelectorAll('#all-projects .rv').forEach(function (el) { el.classList.add('in'); });
+        window.scrollTo(0, 0);
+        document.querySelectorAll('.links a').forEach(function (a) { a.classList.toggle('active', a === allNav); });
+      }
+      function route() {
+        if (location.hash === '#all-projects') { show(); return; }
+        if (document.body.classList.contains('view-all')) {
+          document.body.classList.remove('view-all');
+          var id = location.hash.slice(1), el = id && document.getElementById(id);
+          requestAnimationFrame(function () { if (el) el.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });
+        }
+      }
+      window.addEventListener('hashchange', route);
+      window.addEventListener('resize', fitThumbs);
+      window.__apActive = function () { return document.body.classList.contains('view-all'); };
+      route();
+    })();
+
     // Active nav link
     var links = document.querySelectorAll('.links a');
     var ids = ['about', 'projects', 'experience', 'education', 'skills'];
     var sections = ids.map(function (id) { return document.getElementById(id); });
     function setActive() {
+      if (window.__apActive && window.__apActive()) return;
       var y = window.scrollY + 120, current = 'about';
       sections.forEach(function (s) { if (s && s.offsetTop <= y) current = s.id; });
       links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
