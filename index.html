@@ -163,16 +163,55 @@
     .job li a.xref.inline::after { content: none; }
     .job li a.xref:hover { color: var(--orange-d); border-bottom-style: solid; }
 
+
+    /* EXPERIENCE: company themes that fade in as each company's logo passes the middle of the screen */
+    #experience { --x-ink: var(--night); --x-muted: var(--muted); --x-accent: var(--orange-d); --x-ring: #fff; transition: background-color .6s; }
+    #experience[data-theme] { --x-ring: transparent; }
+    #experience[data-theme="zolve"] { --x-accent: #1f4fd8; }
+    #experience[data-theme="mpl"]   { --x-accent: #a02fc4; }
+    #experience[data-theme="oyo"]   { --x-accent: #d1241a; }
+    #experience .wrap { position: relative; z-index: 1; }
+    #experience .title, #experience .job h3 { color: var(--x-ink); transition: color .6s; }
+    #experience .sub, #experience .job .co { color: var(--x-muted); transition: color .6s; }
+    #experience .label { color: var(--x-accent); transition: color .6s; }
+    #experience .job-top > .date { color: var(--x-accent); transition: color .6s; }
+    #experience[data-theme] .job-top > .date { background: rgba(255,255,255,.75); padding: 3px 10px; border-radius: 999px; }
+    #experience .job::before { box-shadow: 0 0 0 4px var(--x-ring), 0 0 12px rgba(255,122,26,.45); }
+    .job h3 img.logo { box-sizing: content-box; height: 34px; padding: 7px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+
+    .xbg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .xstick { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .xl { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; will-change: opacity; }
+    #experience[data-theme="zolve"] .xl.zolve, #experience[data-theme="mpl"] .xl.mpl, #experience[data-theme="oyo"] .xl.oyo { opacity: 1; }
+    .xl.zolve { background: linear-gradient(135deg, #f1f6ff 0%, #dbe8ff 55%, #c3d8ff 115%); color: #2a5bff; }
+    .xl.mpl   { background: linear-gradient(135deg, #fbf3ff 0%, #f0e0fb 52%, #ffd9cf 120%); color: #a02fc4; }
+    .xl.oyo   { background: linear-gradient(135deg, #fff6f3 0%, #ffe3dc 55%, #ffc9bc 120%); color: #e32a20; }
+    .xl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 80% 10%, rgba(255,255,255,.7), transparent 70%); }
+    .xl .ic { position: absolute; fill: currentColor; fill-opacity: .14; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; filter: blur(7px); opacity: .5; transform: rotate(var(--r, 0deg)); animation: xfloat 11s ease-in-out infinite; animation-delay: var(--d, 0s); }
+    @keyframes xfloat { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-22px) rotate(calc(var(--r, 0deg) + 5deg)); } }
+    #experience .roles .role { transition: filter .5s ease, opacity .5s ease, transform .5s ease; }
+    #experience.focusing .roles .role:not(.is-active) { filter: blur(4px); opacity: .5; transform: scale(.985); }
+    #experience.focusing .roles .role:not(.is-active):hover { filter: none; opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { #experience .roles .role { transition: none; } }
+    @media print { #experience.focusing .roles .role { filter: none !important; opacity: 1 !important; transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .xl .ic { animation: none; } .xl { transition: none; } }
+    @media print { .xbg { display: none !important; } #experience { --x-ink: var(--night); --x-muted: var(--muted); --x-accent: var(--orange-d); } }
+
     /* EDUCATION */
     #education { background: var(--paper); }
-    .edu { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .edu { display: grid; grid-template-columns: 1fr; gap: 20px; }
     .edu-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 26px; position: relative; overflow: hidden; transition: border-color .3s, transform .3s; }
     .edu-card:hover { border-color: rgba(255,122,26,.5); transform: translateY(-3px); }
     .edu-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--orange), var(--gold)); }
     .edu-card .deg { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange-d); }
     .edu-card h3 { font-size: 20px; margin: 8px 0 10px; color: var(--night); }
     .edu-card p { margin: 2px 0; color: var(--muted); font-size: 15px; }
-    .edu-card .yrs { font-family: var(--mono); font-size: 12px; margin-top: 10px; color: var(--text); }
+    .edu-card .yrs { font-family: var(--mono); font-size: 12px; color: var(--text); white-space: nowrap; margin-left: auto; text-align: right; }
+    .edu-card { display: flex; align-items: center; gap: 22px; padding: 22px 26px 22px 30px; }
+    .edu-card h3 { margin: 6px 0 8px; }
+    .edu-logo { flex: none; height: 64px; width: 64px; object-fit: contain; }
+    .edu-main { min-width: 0; }
+    @media (max-width: 640px) { .edu-card { flex-wrap: wrap; gap: 14px; } .edu-card .yrs { margin-left: 0; text-align: left; flex-basis: 100%; } }
 
     /* SKILLS */
     #skills { background: var(--night); color: #cdd5e8; overflow: hidden; }
@@ -239,6 +278,22 @@
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.500-3 8.200-7 10-4-1.800-7-5.500-7-10V6z"/><rect x="9" y="10.500" width="6" height="5" rx="1"/><path d="M10.200 10.500V9a1.800 1.800 0 013.600 0v1.500"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.300 7l17.400 10M3.300 17L20.700 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c3 3 3 16 0 19M12 2.500c-3 3-3 16 0 19"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 015 5v1.500a2.500 2.500 0 01-4.300 1.700L15.500 14h-7l-2.200 2.200A2.500 2.500 0 012 14.500V13a5 5 0 015-5z"/><path d="M7.500 10.500v3M6 12h3"/><circle cx="15.800" cy="11.200" r=".6"/><circle cx="17.800" cy="12.800" r=".6"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1.500A3.500 3.500 0 007.500 11M17 6h3v1.500A3.500 3.500 0 0116.500 11M12 14v4M8 21h8M9.500 18h5"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M14.800 9.200c-.6-1-1.700-1.500-2.800-1.500-1.500 0-2.700.8-2.700 2s1.100 1.700 2.700 2.100 2.700.9 2.700 2.100-1.200 2-2.700 2c-1.200 0-2.300-.5-2.900-1.600M12 6v1.700M12 16.300V18"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><circle cx="8.500" cy="8.500" r="1"/><circle cx="15.500" cy="8.500" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.500" cy="15.500" r="1"/><circle cx="15.500" cy="15.500" r="1"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.500"/><path d="M12.500 12H22M18 12v3.500M21 12v2.500"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2.500A2.500 2.500 0 0018.500 9H11v5"/><circle cx="7" cy="11" r="1.500"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.500 9a15 15 0 0119 0M5.500 12.500a10.500 10.500 0 0113 0M8.700 16a6 6 0 016.600 0"/><circle cx="12" cy="19.200" r=".9"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.500"/><path d="M9 7.500h.01M12 7.500h.01M15 7.500h.01M9 11.500h.01M12 11.500h.01M15 11.500h.01M10 21v-4h4v4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.500a7 7 0 10-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  </defs></svg>
 
   <nav>
     <div class="nav-in">
@@ -416,6 +471,40 @@
 
   <!-- ===================== EXPERIENCE ===================== -->
   <section id="experience">
+  <div class="xbg" aria-hidden="true">
+    <div class="xstick">
+      <div class="xl zolve">
+        <svg class="ic" style="left:6%;top:10%;width:170px;height:170px;--r:-14deg;--d:0s"><use href="#i-card"/></svg>
+        <svg class="ic" style="left:74%;top:6%;width:150px;height:150px;--r:8deg;--d:-2s"><use href="#i-shield"/></svg>
+        <svg class="ic" style="left:44%;top:38%;width:120px;height:120px;--r:0deg;--d:-4s"><use href="#i-snow"/></svg>
+        <svg class="ic" style="left:84%;top:48%;width:190px;height:190px;--r:12deg;--d:-6s"><use href="#i-globe"/></svg>
+        <svg class="ic" style="left:16%;top:58%;width:110px;height:110px;--r:-8deg;--d:-3s"><use href="#i-star"/></svg>
+        <svg class="ic" style="left:58%;top:72%;width:150px;height:150px;--r:10deg;--d:-1s"><use href="#i-card"/></svg>
+        <svg class="ic" style="left:4%;top:84%;width:130px;height:130px;--r:-6deg;--d:-5s"><use href="#i-shield"/></svg>
+        <svg class="ic" style="left:90%;top:88%;width:100px;height:100px;--r:14deg;--d:-7s"><use href="#i-star"/></svg>
+      </div>
+      <div class="xl mpl">
+        <svg class="ic" style="left:8%;top:12%;width:190px;height:190px;--r:-10deg;--d:0s"><use href="#i-pad"/></svg>
+        <svg class="ic" style="left:76%;top:8%;width:160px;height:160px;--r:10deg;--d:-2s"><use href="#i-trophy"/></svg>
+        <svg class="ic" style="left:46%;top:40%;width:130px;height:130px;--r:-12deg;--d:-4s"><use href="#i-dice"/></svg>
+        <svg class="ic" style="left:86%;top:52%;width:170px;height:170px;--r:0deg;--d:-6s"><use href="#i-coin"/></svg>
+        <svg class="ic" style="left:14%;top:62%;width:140px;height:140px;--r:12deg;--d:-3s"><use href="#i-pad"/></svg>
+        <svg class="ic" style="left:56%;top:76%;width:120px;height:120px;--r:-8deg;--d:-1s"><use href="#i-coin"/></svg>
+        <svg class="ic" style="left:3%;top:86%;width:130px;height:130px;--r:6deg;--d:-5s"><use href="#i-trophy"/></svg>
+        <svg class="ic" style="left:88%;top:90%;width:110px;height:110px;--r:-10deg;--d:-7s"><use href="#i-dice"/></svg>
+      </div>
+      <div class="xl oyo">
+        <svg class="ic" style="left:7%;top:10%;width:170px;height:170px;--r:-12deg;--d:0s"><use href="#i-key"/></svg>
+        <svg class="ic" style="left:78%;top:6%;width:170px;height:170px;--r:6deg;--d:-2s"><use href="#i-building"/></svg>
+        <svg class="ic" style="left:42%;top:40%;width:150px;height:150px;--r:0deg;--d:-4s"><use href="#i-bed"/></svg>
+        <svg class="ic" style="left:86%;top:50%;width:150px;height:150px;--r:10deg;--d:-6s"><use href="#i-wifi"/></svg>
+        <svg class="ic" style="left:14%;top:60%;width:120px;height:120px;--r:-8deg;--d:-3s"><use href="#i-star"/></svg>
+        <svg class="ic" style="left:58%;top:74%;width:140px;height:140px;--r:8deg;--d:-1s"><use href="#i-pin"/></svg>
+        <svg class="ic" style="left:3%;top:86%;width:120px;height:120px;--r:10deg;--d:-5s"><use href="#i-key"/></svg>
+        <svg class="ic" style="left:90%;top:90%;width:110px;height:110px;--r:-14deg;--d:-7s"><use href="#i-star"/></svg>
+      </div>
+    </div>
+  </div>
     <div class="wrap">
       <div class="label">02 &mdash; Experience</div>
       <h2 class="title">Career so far</h2>
@@ -538,15 +627,21 @@
 
       <div class="edu">
         <div class="edu-card rv">
-          <div class="deg">Master's</div>
-          <h3>Industrial &amp; Human Factors Engineering</h3>
-          <p>Wright State University, Ohio, USA</p>
+          <img class="edu-logo" src="WSU_logo.png" alt="Wright State University" data-base="WSU" onerror="eduLogoFallback(this)">
+          <div class="edu-main">
+            <div class="deg">Master's</div>
+            <h3>Industrial &amp; Human Factors Engineering</h3>
+            <p>Wright State University, Ohio, USA</p>
+          </div>
           <div class="yrs">04/2017 &ndash; 12/2018</div>
         </div>
         <div class="edu-card rv">
-          <div class="deg">Bachelor's</div>
-          <h3>Mechanical Engineering</h3>
-          <p>Osmania University, Hyderabad, India</p>
+          <img class="edu-logo" src="OU_logo.png" alt="Osmania University" data-base="OU" onerror="eduLogoFallback(this)">
+          <div class="edu-main">
+            <div class="deg">Bachelor's</div>
+            <h3>Mechanical Engineering</h3>
+            <p>Osmania University, Hyderabad, India</p>
+          </div>
           <div class="yrs">10/2012 &ndash; 05/2016</div>
         </div>
       </div>
@@ -667,6 +762,42 @@
       top();
       window.addEventListener('scroll', top, { passive: true });
       window.addEventListener('load', top);
+    })();
+
+    // Education logos: try a few likely file names (GitHub Pages is case-sensitive), else hide
+    function eduLogoFallback(img) {
+      var b = img.dataset.base, list = [b + '_Logo.png', b + '_logo.jpg', b + '_Logo.jpg', b + '_logo.svg', b + '_Logo.svg', b + '_logo.webp', b + '_Logo.webp'];
+      var n = +(img.dataset.n || 0);
+      if (n < list.length) { img.dataset.n = n + 1; img.src = list[n]; } else { img.style.display = 'none'; }
+    }
+    // Experience: switch the section theme when each company's logo passes the middle of the screen
+    (function () {
+      var sec = document.getElementById('experience');
+      if (!sec) return;
+      var jobs = [].slice.call(sec.querySelectorAll('article.job'));
+      var names = ['zolve', 'mpl', 'oyo'];
+      var roles = [].slice.call(sec.querySelectorAll('.roles .role'));
+      var ticking = false;
+      function pick() {
+        ticking = false;
+        var mid = window.innerHeight / 2, r = sec.getBoundingClientRect(), theme = '';
+        if (r.top <= mid && r.bottom > mid) {
+          jobs.forEach(function (job, i) {
+            var mark = job.querySelector('.logo') || job.querySelector('.job-top');
+            if (names[i] && mark && mark.getBoundingClientRect().top <= mid) theme = names[i];
+          });
+        }
+        if (theme) sec.setAttribute('data-theme', theme); else sec.removeAttribute('data-theme');
+        // focus: only the role card at/just past the middle stays sharp, the rest blur until they cross it
+        var active = null;
+        if (r.top <= mid && r.bottom > mid) roles.forEach(function (el) { if (el.getBoundingClientRect().top <= mid) active = el; });
+        roles.forEach(function (el) { el.classList.toggle('is-active', el === active); });
+        sec.classList.toggle('focusing', r.top <= mid && r.bottom > mid);
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      pick();
     })();
 
     // Active nav link
