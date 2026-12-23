@@ -490,10 +490,11 @@
           <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">Voice AI</span><span class="p-tag">Flow chart</span></div>
           <div class="points-label">Summary</div>
           <ul class="points">
-            <li>Built the automated voice-call flow that reaches customers entering the B1 delinquency bucket: a call is triggered on app launch, or as a retry from the not-connected list.</li>
-            <li>Set up an hourly list of eligible users, ranked by outstanding balance, and placed the calls through the Retell API: single calls for small lists, batch calls for larger ones, only inside collection hours.</li>
-            <li>The ARIA voice bot runs Standard Cure or Program Presentation with AI call screening; users it can't reach are retried under daily caps.</li>
-            <li>Every outcome is logged to the database and tracked in the ARIA Reporting dashboard, from the call all the way to the payment (page 2 of the chart).</li>
+            <li>Automated call triggers based on customer action: a call fires when a B1 customer opens the app, or as a retry from the not-connected list.</li>
+            <li>Covered every user case, from voicemail to collections to escalation to do-not-disturb.</li>
+            <li>Capped calls on daily and weekly limits and collection timings, working from an hourly list of eligible users ranked by outstanding balance and placed through the Retell API.</li>
+            <li>The ARIA voice bot runs Standard Cure or Program Presentation with AI call screening, and every outcome is tracked in the ARIA Reporting dashboard through to payment (page 2 of the chart).</li>
+            <li>Results: around 43% collection in 3 months, with $2.1M (20% of all collections) done through automated calling.</li>
           </ul>
         </div>
         <div class="p-main">
