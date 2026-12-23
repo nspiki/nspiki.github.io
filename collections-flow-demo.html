@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections conversion flow</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fbfaf7; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  svg { width: 100%; height: 100%; max-height: 100vh; display: block; }
+  .t { font-size: 15px; font-weight: 600; fill: #0a0f1e; }
+  .s { font-size: 12px; fill: #5b6477; }
+  .w { fill: #fff; }
+  .ttl { font-size: 26px; font-weight: 700; fill: #0a0f1e; letter-spacing: -.01em; }
+  .sub { font-size: 14px; fill: #6b7280; }
+  .box { fill: #fff; stroke: #d9d5cb; stroke-width: 1.5; }
+  .nav { fill: #0a0f1e; stroke: #0a0f1e; }
+  .bot { fill: #fff4e8; stroke: #ff7a1a; stroke-width: 2; }
+  .ok { fill: #e8f8ef; stroke: #22a861; stroke-width: 1.8; }
+  .warn { fill: #fff8e1; stroke: #f0b429; stroke-width: 1.8; }
+  .plan { fill: #f5f6fb; stroke: #8a93b2; stroke-width: 1.8; stroke-dasharray: 6 5; }
+  .dec { fill: #eaf0ff; stroke: #2a5bff; stroke-width: 2; }
+  .dash { fill: #0a0f1e; }
+  .edge { fill: none; stroke: #9aa3b8; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 8; animation: flow 1.3s linear infinite; }
+  .edge.hot { stroke: #ff7a1a; }
+  .edge.green { stroke: #22a861; }
+  .edge.loop { stroke: #f0b429; }
+  .edge.plan { stroke: #8a93b2; fill: none; stroke-width: 2; }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  .lbl { font-size: 12px; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .edge { animation: none; } }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Collections conversion flow: delinquent customers are reached by voice bots, retried when not connected, followed up when a promise is broken, and escalated if unresolved.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7d879e"/></marker>
+    <marker id="arh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22a861"/></marker>
+    <marker id="arl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0b429"/></marker>
+  </defs>
+
+  <text class="ttl" x="40" y="52">Collections conversion flow</text>
+  <text class="sub" x="40" y="78">Getting delinquent customers to pay, using voice bots, smart retries and follow-ups</text>
+
+  <!-- edges -->
+  <path class="edge" d="M210 340 C240 340 240 222 270 222" marker-end="url(#ar)"/>
+  <path class="edge" d="M210 340 C240 340 240 470 270 470" marker-end="url(#ar)"/>
+  <path class="edge hot" d="M460 222 C500 222 500 330 530 330" marker-end="url(#arh)"/>
+  <path class="edge hot" d="M460 470 C500 470 500 355 530 355" marker-end="url(#arh)"/>
+  <path class="edge hot" d="M740 340 L805 340" marker-end="url(#arh)"/>
+  <path class="edge green" d="M880 285 C880 160 940 160 1010 160" marker-end="url(#arg)"/>
+  <path class="edge green" d="M1125 200 L1125 230" marker-end="url(#arg)"/>
+  <path class="edge loop" d="M1125 300 L1125 340" marker-end="url(#arl)"/>
+  <path class="edge" d="M880 395 L880 470" marker-end="url(#ar)"/>
+  <path class="edge loop" d="M770 515 H635 V392" marker-end="url(#arl)"/>
+  <path class="edge loop" d="M1125 420 V452 H635"/>
+  <path class="edge plan" d="M990 515 L1010 515" stroke-dasharray="4 5" marker-end="url(#ar)"/>
+
+  <text class="lbl" x="905" y="196" fill="#22a861">Yes</text>
+  <text class="lbl" x="893" y="436" fill="#6b7280">No</text>
+
+  <!-- nodes -->
+  <rect class="nav" x="40" y="300" width="170" height="80" rx="14"/>
+  <text class="t w" x="125" y="334" text-anchor="middle">Delinquent</text>
+  <text class="t w" x="125" y="354" text-anchor="middle">customer</text>
+  <text class="s" x="125" y="372" text-anchor="middle" fill="#aab4cf" style="fill:#aab4cf">Buckets B1 to B6</text>
+
+  <rect class="box" x="270" y="190" width="190" height="64" rx="12"/>
+  <text class="t" x="365" y="218" text-anchor="middle">Opens the app</text>
+  <text class="s" x="365" y="238" text-anchor="middle">Bot call starts on launch</text>
+
+  <rect class="box" x="270" y="430" width="190" height="80" rx="12"/>
+  <text class="t" x="365" y="460" text-anchor="middle">Never opens the app</text>
+  <text class="s" x="365" y="480" text-anchor="middle">Scheduled outreach</text>
+  <text class="s" x="365" y="496" text-anchor="middle">so nobody is missed</text>
+
+  <rect class="bot" x="530" y="285" width="210" height="110" rx="14"/>
+  <text class="t" x="635" y="318" text-anchor="middle">ARIA voice bots</text>
+  <text class="s" x="635" y="344" text-anchor="middle">Standard Cure</text>
+  <text class="s" x="635" y="362" text-anchor="middle">Program Presentation</text>
+  <text class="s" x="635" y="380" text-anchor="middle">(takes precedence when both apply)</text>
+
+  <path class="dec" d="M880 285 L955 340 L880 395 L805 340 Z"/>
+  <text class="t" x="880" y="336" text-anchor="middle">Call</text>
+  <text class="t" x="880" y="355" text-anchor="middle">connected?</text>
+
+  <rect class="ok" x="1010" y="120" width="230" height="80" rx="12"/>
+  <text class="t" x="1125" y="152" text-anchor="middle">Customer commits to pay</text>
+  <text class="s" x="1125" y="174" text-anchor="middle">or is guided to pay in the app</text>
+
+  <rect class="ok" x="1010" y="230" width="230" height="70" rx="12" style="fill:#d8f3e3"/>
+  <text class="t" x="1125" y="271" text-anchor="middle">Payment collected</text>
+
+  <rect class="warn" x="1010" y="340" width="230" height="80" rx="12"/>
+  <text class="t" x="1125" y="372" text-anchor="middle">Promise broken?</text>
+  <text class="s" x="1125" y="394" text-anchor="middle">Follow-up call, back to the bot</text>
+
+  <rect class="warn" x="770" y="470" width="220" height="90" rx="12"/>
+  <text class="t" x="880" y="500" text-anchor="middle">Smart retries</text>
+  <text class="s" x="880" y="520" text-anchor="middle">Failed dials re-placed, up to 3 a day</text>
+  <text class="s" x="880" y="537" text-anchor="middle">Next-day retry if not reached</text>
+
+  <rect class="plan" x="1010" y="470" width="230" height="90" rx="12"/>
+  <text class="t" x="1125" y="500" text-anchor="middle">Still unresolved</text>
+  <text class="s" x="1125" y="521" text-anchor="middle">Negotiation bot (planned),</text>
+  <text class="s" x="1125" y="538" text-anchor="middle">then a human agent</text>
+
+  <rect x="40" y="610" width="1200" height="64" rx="14" style="fill:#0a0f1e"/>
+  <text class="t w" x="640" y="638" text-anchor="middle">ARIA Reporting dashboard</text>
+  <text class="s" x="640" y="658" text-anchor="middle" style="fill:#aab4cf">Tracks the calling efficiency of every bot, so each step of the flow can be tuned</text>
+
+  <g transform="translate(40 560)"><rect width="14" height="14" rx="3" class="plan"/><text class="s" x="22" y="12">Planned</text></g>
+</svg>
+</body>
+</html>
