@@ -241,25 +241,11 @@
 
 
 
-    /* ALL PROJECTS: its own tab, only reachable from the top bar */
-    #all-projects { display: none; background: var(--paper); min-height: 80vh; }
-    body.view-all #all-projects { display: block; }
-    body.view-all #about, body.view-all #projects, body.view-all #experience, body.view-all #education, body.view-all #skills, body.view-all .beam, body.view-all .contact { display: none; }
-    .ap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .ap-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s, transform .3s, box-shadow .3s; }
-    .ap-card:hover { border-color: rgba(255,122,26,.5); transform: translateY(-3px); box-shadow: 0 14px 40px rgba(255,122,26,.12); }
-    .ap-thumb { display: block; position: relative; border-bottom: 1px solid var(--line); }
-    .thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f8fafc; }
-    .thumb iframe { position: absolute; left: 0; top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border: 0; pointer-events: none; transform-origin: 0 0; transform: scale(var(--s, .4)); background: #f8fafc; }
-    .ap-body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .ap-body h3 { font-size: 21px; color: var(--night); margin: 0; }
-    .ap-body p { margin: 0; color: #4b5563; font-size: 15px; }
-    .ap-actions { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
-    .ap-actions .btn { display: inline-block; background: linear-gradient(90deg, var(--orange), var(--gold)); color: #1a1205; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 999px; border: 0; }
-    .ap-actions .btn:hover { filter: brightness(1.05); }
-    .ap-more { font-size: 14px; color: var(--orange-d); border-bottom: 1px dashed var(--orange); }
-    .ap-more:hover { border-bottom-style: solid; }
-    @media (max-width: 860px) { .ap-grid { grid-template-columns: 1fr; } }
+    /* ALL PROJECTS: its own tab, shows every project in the Selected work layout */
+    .only-all { display: none; }
+    body.view-all #projects .only-all { display: grid; }
+    body:not(.view-all) #project-dispute-workflow { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+    body.view-all #about, body.view-all #experience, body.view-all #education, body.view-all #skills, body.view-all .beam, body.view-all .contact { display: none; }
 
     /* REVEAL */
     .rv { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
@@ -496,6 +482,30 @@
           <div class="hint">// internal operations tool with synthetic data &middot; filter the queue, open a dispute, approve or reject &middot; <a href="dispute-ops-demo.html" target="_blank" rel="noopener">open full screen</a></div>
         </div>
       </div>
+
+      <div class="project rv only-all" id="project-collections-flow">
+        <div class="p-side">
+          <span class="p-num">05</span>
+          <h3>Collections Conversion Flow</h3>
+          <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">Voice AI</span><span class="p-tag">Flow chart</span></div>
+          <div class="points-label">Summary</div>
+          <ul class="points">
+            <li>Designed the calling flow that gets delinquent credit card customers (buckets B1 to B6) to pay: a bot call when they open the app, plus scheduled outreach for those who never do.</li>
+            <li>Ran two voice bots, Standard Cure and Program Presentation, with Program Presentation taking precedence when both apply.</li>
+            <li>Added smart retries (failed dials re-placed up to 3 times a day, next-day retry for customers not reached) and follow-up calls when a promise to pay is broken.</li>
+            <li>Built the ARIA Reporting dashboard to track calling efficiency, with a negotiation bot planned for accounts that stay unresolved.</li>
+          </ul>
+        </div>
+        <div class="p-main">
+          <div class="frame">
+            <div class="scaler" data-w="1280" style="--w:1280;--h:720;--mh:520">
+              <iframe class="app" src="collections-flow-demo.html"
+                      title="Collections Conversion Flow chart" loading="lazy"></iframe>
+            </div>
+          </div>
+          <div class="hint">// flow chart of the collections calling journey &middot; <a href="collections-flow-demo.html" target="_blank" rel="noopener">open full screen</a></div>
+        </div>
+      </div>
     </section>
 
   <div class="beam"></div>
@@ -698,76 +708,6 @@
     </div>
   </section>
 
-  <section id="all-projects">
-    <div class="wrap">
-      <div class="label">All Projects</div>
-      <h2 class="title">Every project, in one place</h2>
-      <p class="sub">Five projects, each with a live demo or flow chart you can open.</p>
-      <div class="ap-grid">
-        <article class="ap-card rv">
-          <a class="ap-thumb" href="ticketing-demo.html" target="_blank" rel="noopener" aria-label="Open Unified Ticketing Platform live demo">
-            <div class="thumb" data-w="1280" style="--w:1280;--h:720"><iframe src="about:blank" data-src="ticketing-demo.html" title="Unified Ticketing Platform preview" tabindex="-1"></iframe></div>
-          </a>
-          <div class="ap-body">
-            <span class="p-num">01</span>
-            <h3>Unified Ticketing Platform</h3>
-            <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">AI-built</span><span class="p-tag">Live demo</span></div>
-            <p>AI-built portal that brings tickets from every source into one place, with role-based access and modular workflows. Throughput up 16%, resolution time down 50%.</p>
-            <div class="ap-actions"><a class="btn" href="ticketing-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-unified-ticketing">Read the summary &rarr;</a></div>
-          </div>
-        </article>
-        <article class="ap-card rv">
-          <a class="ap-thumb" href="sim-card-demo.html" target="_blank" rel="noopener" aria-label="Open SIM Card live demo">
-            <div class="thumb" data-w="1000" style="--w:1000;--h:840"><iframe src="about:blank" data-src="sim-card-demo.html" title="SIM Card preview" tabindex="-1"></iframe></div>
-          </a>
-          <div class="ap-body">
-            <span class="p-num">02</span>
-            <h3>SIM Card</h3>
-            <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive demo</span></div>
-            <p>Product ordering that moved from manual sales-agent orders to a Google form to in-app ordering placed through APIs.</p>
-            <div class="ap-actions"><a class="btn" href="sim-card-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-sim-card">Read the summary &rarr;</a></div>
-          </div>
-        </article>
-        <article class="ap-card rv">
-          <a class="ap-thumb" href="dispute-demo.html" target="_blank" rel="noopener" aria-label="Open Raise Dispute Flow live demo">
-            <div class="thumb" data-w="1000" style="--w:1000;--h:840"><iframe src="about:blank" data-src="dispute-demo.html" title="Raise Dispute Flow preview" tabindex="-1"></iframe></div>
-          </a>
-          <div class="ap-body">
-            <span class="p-num">03</span>
-            <h3>Raise Dispute Flow</h3>
-            <div class="p-tags"><span class="p-tag">Product design</span><span class="p-tag">Interactive demo</span></div>
-            <p>Dispute intake moved from a PDF form to in-app, with separate questionnaires per flow and forms and emails built to stay within Regulations E and Z.</p>
-            <div class="ap-actions"><a class="btn" href="dispute-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-raise-dispute">Read the summary &rarr;</a></div>
-          </div>
-        </article>
-        <article class="ap-card rv">
-          <a class="ap-thumb" href="dispute-ops-demo.html" target="_blank" rel="noopener" aria-label="Open Dispute Workflow Interface live demo">
-            <div class="thumb" data-w="1280" style="--w:1280;--h:720"><iframe src="about:blank" data-src="dispute-ops-demo.html" title="Dispute Workflow Interface preview" tabindex="-1"></iframe></div>
-          </a>
-          <div class="ap-body">
-            <span class="p-num">04</span>
-            <h3>Dispute Workflow Interface</h3>
-            <div class="p-tags"><span class="p-tag">Operations</span><span class="p-tag">Interactive demo</span></div>
-            <p>Back-office interface for processing disputes, supporting 100% compliance with Regulations E and Z across 120+ cases a day.</p>
-            <div class="ap-actions"><a class="btn" href="dispute-ops-demo.html" target="_blank" rel="noopener">Open live demo</a><a class="ap-more" href="#project-dispute-workflow">Read the summary &rarr;</a></div>
-          </div>
-        </article>
-        <article class="ap-card rv">
-          <a class="ap-thumb" href="collections-flow-demo.html" target="_blank" rel="noopener" aria-label="Open Collections Conversion Flow">
-            <div class="thumb" data-w="1280" style="--w:1280;--h:720"><iframe src="about:blank" data-src="collections-flow-demo.html" title="Collections Conversion Flow preview" tabindex="-1"></iframe></div>
-          </a>
-          <div class="ap-body">
-            <span class="p-num">05</span>
-            <h3>Collections Conversion Flow</h3>
-            <div class="p-tags"><span class="p-tag">Product</span><span class="p-tag">Voice AI</span><span class="p-tag">Flow chart</span></div>
-            <p>Voice-bot calling flow that gets delinquent credit card customers to pay: app-launch and scheduled calls, smart retries, follow-ups on broken promises and a reporting dashboard to track efficiency.</p>
-            <div class="ap-actions"><a class="btn" href="collections-flow-demo.html" target="_blank" rel="noopener">Open flow chart</a></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <div class="contact">
     <h2>Let's build something great</h2>
     <p>Open to conversations about product, AI automation and fintech.</p>
@@ -895,33 +835,31 @@
       pick();
     })();
 
-    // All Projects tab (a separate view, reached only from the top bar)
+    // All Projects tab (a separate view, reached only from the top bar): same project layout, plus every extra project
     (function () {
       var allNav = document.querySelector('.links a[href="#all-projects"]');
-      var loaded = false;
-      function fitThumbs() {
-        document.querySelectorAll('.thumb').forEach(function (t) {
-          t.style.setProperty('--s', (t.clientWidth / (parseFloat(t.getAttribute('data-w')) || 1280)).toFixed(4));
-        });
-      }
+      var hd = ['.label', '.title', '.sub'].map(function (q) { return document.querySelector('#projects ' + q); });
+      var orig = hd.map(function (e) { return e && e.innerHTML; });
+      var allText = ['All Projects', 'Every project, in one place', 'Five projects, each with a live demo or flow chart. Click through them right inside the frames.'];
+      function setHead(all) { hd.forEach(function (e, i) { if (e) e.innerHTML = all ? allText[i] : orig[i]; }); }
       function show() {
         document.body.classList.add('view-all');
-        if (!loaded) { loaded = true; document.querySelectorAll('.thumb iframe').forEach(function (f) { f.src = f.getAttribute('data-src'); }); }
-        fitThumbs();
-        document.querySelectorAll('#all-projects .rv').forEach(function (el) { el.classList.add('in'); });
-        window.scrollTo(0, 0);
+        setHead(true);
+        document.querySelectorAll('#projects .rv').forEach(function (el) { el.classList.add('in'); });
+        window.scrollTo({ top: 0, behavior: 'instant' });
         document.querySelectorAll('.links a').forEach(function (a) { a.classList.toggle('active', a === allNav); });
+        window.dispatchEvent(new Event('resize'));
       }
       function route() {
         if (location.hash === '#all-projects') { show(); return; }
         if (document.body.classList.contains('view-all')) {
           document.body.classList.remove('view-all');
+          setHead(false);
           var id = location.hash.slice(1), el = id && document.getElementById(id);
           requestAnimationFrame(function () { if (el) el.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });
         }
       }
       window.addEventListener('hashchange', route);
-      window.addEventListener('resize', fitThumbs);
       window.__apActive = function () { return document.body.classList.contains('view-all'); };
       route();
     })();
