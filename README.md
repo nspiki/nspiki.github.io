@@ -7,7 +7,7 @@
 I turn messy business problems into products people actually use.
 
 [![Live site](https://img.shields.io/badge/Live%20site-nspiki.github.io-ff7a1a?style=for-the-badge)](https://nspiki.github.io/)
-[![Email](https://img.shields.io/badge/Email-nishanthpiccolo%40gmail.com-0a0f1e?style=for-the-badge)](mailto:nishanthpiccolo@gmail.com)
+[![Email](https://img.shields.io/badge/Email-nishanthpiccolo%40gmail.com-ff7a1a?style=for-the-badge)](mailto:nishanthpiccolo@gmail.com)
 
 </div>
 
