@@ -138,6 +138,40 @@
   .nav-arrows button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
   .nav-arrows svg { position: static; width: 18px; height: 18px; fill: none; stroke: #1B1B1F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: reduce) { .page.on .bar, .page.on .ln { animation: none; } }
+
+  .eyebrow { position: absolute; left: 160px; top: 64px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: #5C5A55; }
+  .h1 { position: absolute; left: 160px; top: 84px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { position: absolute; left: 160px; top: 146px; width: 900px; font-size: 17px; line-height: 26px; color: #3F3D39; }
+  .dc { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #E4DFD3; border-radius: 12px; overflow: hidden; }
+  .dh { display: flex; justify-content: space-between; align-items: center; padding: 11px 10px 0 12px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #1B1B1F; height: 34px; box-sizing: border-box; }
+  .lg { font-size: 9px; font-weight: 500; color: #5b6477; display: flex; align-items: center; gap: 3px; }
+  .lg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 4px; }
+  .dc svg { position: static; width: auto; height: auto; display: block; }
+  .gl { stroke: #ececec; stroke-width: 1; }
+  .axl { stroke: #b9b9b9; stroke-width: 1; }
+  .ax { font-size: 10px; fill: #444; }
+  .ax.it { font-style: italic; }
+  .axt { font-size: 11px; font-weight: 700; fill: #222; }
+  .vl { font-size: 10px; fill: #222; }
+  .in { font-size: 10px; fill: #222; }
+  .kp { padding: 14px 14px; }
+  .kn { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .kl { font-size: 12px; font-weight: 700; color: #1B1B1F; margin-top: 8px; }
+  .kv { font-size: 38px; font-weight: 500; color: #111; margin: 6px 0 14px; letter-spacing: -.01em; }
+  .cap { position: absolute; left: 160px; top: 954px; font-size: 13px; color: #5C5A55; }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ln { fill: none; stroke: #0a7ba3; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .page.on .bar { animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  .page.on .ln { animation: draw 1.6s ease-out both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .nav-arrows { position: absolute; left: 0; right: 0; top: 986px; display: flex; justify-content: center; gap: 16px; z-index: 6; }
+  .nav-arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CFC9BC; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: opacity .2s, box-shadow .2s; }
+  .nav-arrows button:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(10,15,30,.14); }
+  .nav-arrows button:disabled { opacity: .35; cursor: default; }
+  .nav-arrows button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
+  .nav-arrows svg { position: static; width: 18px; height: 18px; fill: none; stroke: #1B1B1F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .page.on .bar, .page.on .ln { animation: none; } }
 </style>
 </head>
 <body>
@@ -227,7 +261,7 @@
 <div class="eyebrow">Collections Conversion &middot; page 2 of 2</div>
 <h1 class="h1">Tracking calling efficiency</h1>
 <div class="lead">The ARIA Reporting dashboard follows each call from outcome to payment, so the bots can be tuned on conversion and speed to pay.</div>
-<div class="dc kp" style="left:160px;top:200px;width:168px;height:236px"><div class="kn">Standard Cure</div><div class="kl">Calls Made</div><div class="kv">190</div><div class="kl">Total Collected</div><div class="kv">$17.22k</div></div>
+<div class="dc kp" style="left:160px;top:200px;width:168px;height:236px"><div class="kn">Today</div><div class="kl">Calls Made</div><div class="kv">190</div><div class="kl">Total Collected</div><div class="kv">$17.22k</div></div>
 <div class="dc" style="left:340px;top:200px;width:242px;height:236px"><div class="dh"><span>Calls Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">20</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">40</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">60</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">80</text><rect class="bar" x="48.2" y="43.4" width="29.6" height="132.6" fill="#ffab00" style="animation-delay:0ms"><title>nc: 68</title></rect><text x="63.0" y="38.4" text-anchor="middle" class="vl">68</text><text x="63.0" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="86.2" y="82.4" width="29.6" height="93.6" fill="#ffab00" style="animation-delay:70ms"><title>rpc: 48</title></rect><text x="101.0" y="77.4" text-anchor="middle" class="vl">48</text><text x="101.0" y="193" text-anchor="middle" class="ax">rpc</text><rect class="bar" x="124.2" y="84.3" width="29.6" height="91.7" fill="#ffab00" style="animation-delay:140ms"><title>null: 47</title></rect><text x="139.0" y="79.3" text-anchor="middle" class="vl">47</text><text x="139.0" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="162.2" y="127.2" width="29.6" height="48.8" fill="#ffab00" style="animation-delay:210ms"><title>upc: 25</title></rect><text x="177.0" y="122.2" text-anchor="middle" class="vl">25</text><text x="177.0" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="200.2" y="172.1" width="29.6" height="3.9" fill="#ffab00" style="animation-delay:280ms"><title>3pc: 2</title></rect><text x="215.0" y="167.1" text-anchor="middle" class="vl">2</text><text x="215.0" y="193" text-anchor="middle" class="ax">3pc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
 <div class="dc" style="left:594px;top:200px;width:242px;height:236px"><div class="dh"><span>Collected Bifurcation</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">$0K</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">$2K</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">$4K</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">$6K</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">$8K</text><rect class="bar" x="49.2" y="34.0" width="37.1" height="142.0" fill="#0a7ba3" style="animation-delay:0ms"><title>nc: $7.28K</title></rect><text x="67.8" y="29.0" text-anchor="middle" class="vl">$7.28K</text><text x="67.8" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="96.7" y="76.0" width="37.1" height="100.0" fill="#0a7ba3" style="animation-delay:70ms"><title>null: $5.13K</title></rect><text x="115.2" y="71.0" text-anchor="middle" class="vl">$5.13K</text><text x="115.2" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="144.2" y="125.5" width="37.1" height="50.5" fill="#0a7ba3" style="animation-delay:140ms"><title>upc: $2.59K</title></rect><text x="162.8" y="120.5" text-anchor="middle" class="vl">$2.59K</text><text x="162.8" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="191.7" y="132.7" width="37.1" height="43.3" fill="#0a7ba3" style="animation-delay:210ms"><title>rpc: $2.22K</title></rect><text x="210.2" y="127.7" text-anchor="middle" class="vl">$2.22K</text><text x="210.2" y="193" text-anchor="middle" class="ax">rpc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
 <div class="dc" style="left:848px;top:200px;width:242px;height:236px"><div class="dh"><span>Payment Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="131.4" y2="131.4" class="gl"/><text x="38" y="135.4" text-anchor="end" class="ax">50</text><line x1="44" x2="234" y1="86.9" y2="86.9" class="gl"/><text x="38" y="90.9" text-anchor="end" class="ax">100</text><line x1="44" x2="234" y1="42.3" y2="42.3" class="gl"/><text x="38" y="46.3" text-anchor="end" class="ax">150</text><rect class="bar" x="54.4" y="36.0" width="74.1" height="140.0" fill="#0a7ba3" style="animation-delay:0ms"><title>No Payment: 157</title></rect><text x="91.5" y="31.0" text-anchor="middle" class="vl">157</text><text x="91.5" y="193" text-anchor="middle" class="ax">No Payment</text><rect class="bar" x="149.4" y="146.6" width="74.1" height="29.4" fill="#0a7ba3" style="animation-delay:70ms"><title>Payment Done: 33</title></rect><text x="186.5" y="141.6" text-anchor="middle" class="vl">33</text><text x="186.5" y="193" text-anchor="middle" class="ax">Payment Done</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
