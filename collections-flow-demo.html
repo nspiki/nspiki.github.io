@@ -4,113 +4,265 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collections conversion flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #fbfaf7; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
-  body { display: flex; align-items: center; justify-content: center; }
-  svg { width: 100%; height: 100%; max-height: 100vh; display: block; }
-  .t { font-size: 15px; font-weight: 600; fill: #0a0f1e; }
-  .s { font-size: 12px; fill: #5b6477; }
+  html, body { margin: 0; height: 100%; background: #fbfaf7; overflow: hidden; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  #stage { position: absolute; left: 0; top: 0; width: 1504px; height: 1048px; transform-origin: 0 0; background: #fbfaf7; color: #1B1B1F; }
+  .page { position: absolute; inset: 0; display: none; }
+  .page.on { display: block; }
+  .tabs { position: absolute; top: 64px; right: 64px; z-index: 5; display: flex; gap: 10px; font-size: 15px; }
+  .tabs button { font: inherit; font-weight: 600; cursor: pointer; padding: 11px 20px; border-radius: 999px; border: 1px solid #d9d5cb; background: #fff; color: #374151; }
+  .tabs button.on { background: #0a0f1e; border-color: #0a0f1e; color: #fff; }
+  .tabs button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
+  svg { position: absolute; left: 0; top: 0; width: 1504px; height: 1048px; display: block; }
+  .t { font-size: 19px; font-weight: 600; fill: #0a0f1e; }
+  .s { font-size: 15px; fill: #5b6477; }
   .w { fill: #fff; }
-  .ttl { font-size: 26px; font-weight: 700; fill: #0a0f1e; letter-spacing: -.01em; }
-  .sub { font-size: 14px; fill: #6b7280; }
+  .s.dk { fill: #aab4cf; }
+  .ttl { font-size: 40px; font-weight: 700; fill: #0a0f1e; letter-spacing: -.01em; }
+  .sub { font-size: 18px; fill: #6b7280; }
   .box { fill: #fff; stroke: #d9d5cb; stroke-width: 1.5; }
   .nav { fill: #0a0f1e; stroke: #0a0f1e; }
   .bot { fill: #fff4e8; stroke: #ff7a1a; stroke-width: 2; }
+  .data { fill: #eaf0ff; stroke: #2a5bff; stroke-width: 1.8; }
   .ok { fill: #e8f8ef; stroke: #22a861; stroke-width: 1.8; }
   .warn { fill: #fff8e1; stroke: #f0b429; stroke-width: 1.8; }
-  .plan { fill: #f5f6fb; stroke: #8a93b2; stroke-width: 1.8; stroke-dasharray: 6 5; }
   .dec { fill: #eaf0ff; stroke: #2a5bff; stroke-width: 2; }
-  .dash { fill: #0a0f1e; }
-  .edge { fill: none; stroke: #9aa3b8; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 8; animation: flow 1.3s linear infinite; }
+  .edge { fill: none; stroke: #9aa3b8; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 8; animation: flow 1.3s linear infinite; }
   .edge.hot { stroke: #ff7a1a; }
   .edge.green { stroke: #22a861; }
   .edge.loop { stroke: #f0b429; }
-  .edge.plan { stroke: #8a93b2; fill: none; stroke-width: 2; }
   @keyframes flow { to { stroke-dashoffset: -28; } }
-  .lbl { font-size: 12px; font-weight: 700; }
+  .lbl { font-size: 15px; font-weight: 700; }
   @media (prefers-reduced-motion: reduce) { .edge { animation: none; } }
+
+  .eyebrow { position: absolute; left: 160px; top: 64px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: #5C5A55; }
+  .h1 { position: absolute; left: 160px; top: 84px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { position: absolute; left: 160px; top: 146px; width: 900px; font-size: 17px; line-height: 26px; color: #3F3D39; }
+  .dc { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #E4DFD3; border-radius: 12px; overflow: hidden; }
+  .dh { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px 0; font-size: 13px; font-weight: 700; color: #1B1B1F; height: 34px; box-sizing: border-box; }
+  .lg { font-size: 10px; font-weight: 500; color: #5b6477; display: flex; align-items: center; gap: 4px; }
+  .lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-left: 5px; }
+  .dc svg { position: static; width: auto; height: auto; display: block; }
+  .gl { stroke: #ececec; stroke-width: 1; }
+  .axl { stroke: #b9b9b9; stroke-width: 1; }
+  .ax { font-size: 10px; fill: #444; }
+  .ax.it { font-style: italic; }
+  .axt { font-size: 11px; font-weight: 700; fill: #222; }
+  .vl { font-size: 10px; fill: #222; }
+  .in { font-size: 10px; fill: #222; }
+  .kp { padding: 14px 14px; }
+  .kn { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .kl { font-size: 12px; font-weight: 700; color: #1B1B1F; margin-top: 8px; }
+  .kv { font-size: 38px; font-weight: 500; color: #111; margin: 6px 0 14px; letter-spacing: -.01em; }
+  .cap { position: absolute; left: 160px; top: 954px; font-size: 13px; color: #5C5A55; }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ln { fill: none; stroke: #0a7ba3; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .page.on .bar { animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  .page.on .ln { animation: draw 1.6s ease-out both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .nav-arrows { position: absolute; left: 0; right: 0; top: 986px; display: flex; justify-content: center; gap: 16px; z-index: 6; }
+  .nav-arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CFC9BC; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: opacity .2s, box-shadow .2s; }
+  .nav-arrows button:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(10,15,30,.14); }
+  .nav-arrows button:disabled { opacity: .35; cursor: default; }
+  .nav-arrows button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
+  .nav-arrows svg { position: static; width: 18px; height: 18px; fill: none; stroke: #1B1B1F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .page.on .bar, .page.on .ln { animation: none; } }
+
+  .eyebrow { position: absolute; left: 160px; top: 64px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: #5C5A55; }
+  .h1 { position: absolute; left: 160px; top: 84px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { position: absolute; left: 160px; top: 146px; width: 900px; font-size: 17px; line-height: 26px; color: #3F3D39; }
+  .dc { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #E4DFD3; border-radius: 12px; overflow: hidden; }
+  .dh { display: flex; justify-content: space-between; align-items: center; padding: 11px 10px 0 12px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #1B1B1F; height: 34px; box-sizing: border-box; }
+  .lg { font-size: 9px; font-weight: 500; color: #5b6477; display: flex; align-items: center; gap: 3px; }
+  .lg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 4px; }
+  .dc svg { position: static; width: auto; height: auto; display: block; }
+  .gl { stroke: #ececec; stroke-width: 1; }
+  .axl { stroke: #b9b9b9; stroke-width: 1; }
+  .ax { font-size: 10px; fill: #444; }
+  .ax.it { font-style: italic; }
+  .axt { font-size: 11px; font-weight: 700; fill: #222; }
+  .vl { font-size: 10px; fill: #222; }
+  .in { font-size: 10px; fill: #222; }
+  .kp { padding: 14px 14px; }
+  .kn { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .kl { font-size: 12px; font-weight: 700; color: #1B1B1F; margin-top: 8px; }
+  .kv { font-size: 38px; font-weight: 500; color: #111; margin: 6px 0 14px; letter-spacing: -.01em; }
+  .cap { position: absolute; left: 160px; top: 954px; font-size: 13px; color: #5C5A55; }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ln { fill: none; stroke: #0a7ba3; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .page.on .bar { animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  .page.on .ln { animation: draw 1.6s ease-out both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .nav-arrows { position: absolute; left: 0; right: 0; top: 986px; display: flex; justify-content: center; gap: 16px; z-index: 6; }
+  .nav-arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CFC9BC; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: opacity .2s, box-shadow .2s; }
+  .nav-arrows button:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(10,15,30,.14); }
+  .nav-arrows button:disabled { opacity: .35; cursor: default; }
+  .nav-arrows button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
+  .nav-arrows svg { position: static; width: 18px; height: 18px; fill: none; stroke: #1B1B1F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .page.on .bar, .page.on .ln { animation: none; } }
+
+  .eyebrow { position: absolute; left: 160px; top: 64px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: #5C5A55; }
+  .h1 { position: absolute; left: 160px; top: 84px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { position: absolute; left: 160px; top: 146px; width: 900px; font-size: 17px; line-height: 26px; color: #3F3D39; }
+  .dc { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #E4DFD3; border-radius: 12px; overflow: hidden; }
+  .dh { display: flex; justify-content: space-between; align-items: center; padding: 11px 10px 0 12px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #1B1B1F; height: 34px; box-sizing: border-box; }
+  .lg { font-size: 9px; font-weight: 500; color: #5b6477; display: flex; align-items: center; gap: 3px; }
+  .lg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 4px; }
+  .dc svg { position: static; width: auto; height: auto; display: block; }
+  .gl { stroke: #ececec; stroke-width: 1; }
+  .axl { stroke: #b9b9b9; stroke-width: 1; }
+  .ax { font-size: 10px; fill: #444; }
+  .ax.it { font-style: italic; }
+  .axt { font-size: 11px; font-weight: 700; fill: #222; }
+  .vl { font-size: 10px; fill: #222; }
+  .in { font-size: 10px; fill: #222; }
+  .kp { padding: 14px 14px; }
+  .kn { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .kl { font-size: 12px; font-weight: 700; color: #1B1B1F; margin-top: 8px; }
+  .kv { font-size: 38px; font-weight: 500; color: #111; margin: 6px 0 14px; letter-spacing: -.01em; }
+  .cap { position: absolute; left: 160px; top: 954px; font-size: 13px; color: #5C5A55; }
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ln { fill: none; stroke: #0a7ba3; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .page.on .bar { animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  .page.on .ln { animation: draw 1.6s ease-out both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .nav-arrows { position: absolute; left: 0; right: 0; top: 986px; display: flex; justify-content: center; gap: 16px; z-index: 6; }
+  .nav-arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CFC9BC; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: opacity .2s, box-shadow .2s; }
+  .nav-arrows button:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(10,15,30,.14); }
+  .nav-arrows button:disabled { opacity: .35; cursor: default; }
+  .nav-arrows button:focus-visible { outline: 3px solid #2a5bff; outline-offset: 2px; }
+  .nav-arrows svg { position: static; width: 18px; height: 18px; fill: none; stroke: #1B1B1F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .page.on .bar, .page.on .ln { animation: none; } }
 </style>
 </head>
 <body>
-<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Collections conversion flow: delinquent customers are reached by voice bots, retried when not connected, followed up when a promise is broken, and escalated if unresolved.">
+<div id="stage">
+<div class="tabs" role="tablist"><button class="on" role="tab" data-p="p1">1 &middot; Flow</button><button role="tab" data-p="p2">2 &middot; Dashboard</button></div>
+<div class="page on" id="p1">
+<svg viewBox="0 0 1504 1048" width="1504" height="1048" role="img" aria-label="Collections conversion flow: a customer enters B1, a call is triggered and placed through Retell to the ARIA voice bot; if connected the payment outcome is logged and reported, if not the customer is retried under daily caps.">
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7d879e"/></marker>
     <marker id="arh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker>
     <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22a861"/></marker>
     <marker id="arl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0b429"/></marker>
   </defs>
-
-  <text class="ttl" x="40" y="52">Collections conversion flow</text>
-  <text class="sub" x="40" y="78">Getting delinquent customers to pay, using voice bots, smart retries and follow-ups</text>
-
-  <!-- edges -->
-  <path class="edge" d="M210 340 C240 340 240 222 270 222" marker-end="url(#ar)"/>
-  <path class="edge" d="M210 340 C240 340 240 470 270 470" marker-end="url(#ar)"/>
-  <path class="edge hot" d="M460 222 C500 222 500 330 530 330" marker-end="url(#arh)"/>
-  <path class="edge hot" d="M460 470 C500 470 500 355 530 355" marker-end="url(#arh)"/>
-  <path class="edge hot" d="M740 340 L805 340" marker-end="url(#arh)"/>
-  <path class="edge green" d="M880 285 C880 160 940 160 1010 160" marker-end="url(#arg)"/>
-  <path class="edge green" d="M1125 200 L1125 230" marker-end="url(#arg)"/>
-  <path class="edge loop" d="M1125 300 L1125 340" marker-end="url(#arl)"/>
-  <path class="edge" d="M880 395 L880 470" marker-end="url(#ar)"/>
-  <path class="edge loop" d="M770 515 H635 V392" marker-end="url(#arl)"/>
-  <path class="edge loop" d="M1125 420 V452 H635"/>
-  <path class="edge plan" d="M990 515 L1010 515" stroke-dasharray="4 5" marker-end="url(#ar)"/>
-
-  <text class="lbl" x="905" y="196" fill="#22a861">Yes</text>
-  <text class="lbl" x="893" y="436" fill="#6b7280">No</text>
-
-  <!-- nodes -->
-  <rect class="nav" x="40" y="300" width="170" height="80" rx="14"/>
-  <text class="t w" x="125" y="334" text-anchor="middle">Delinquent</text>
-  <text class="t w" x="125" y="354" text-anchor="middle">customer</text>
-  <text class="s" x="125" y="372" text-anchor="middle" fill="#aab4cf" style="fill:#aab4cf">Buckets B1 to B6</text>
-
-  <rect class="box" x="270" y="190" width="190" height="64" rx="12"/>
-  <text class="t" x="365" y="218" text-anchor="middle">Opens the app</text>
-  <text class="s" x="365" y="238" text-anchor="middle">Bot call starts on launch</text>
-
-  <rect class="box" x="270" y="430" width="190" height="80" rx="12"/>
-  <text class="t" x="365" y="460" text-anchor="middle">Never opens the app</text>
-  <text class="s" x="365" y="480" text-anchor="middle">Scheduled outreach</text>
-  <text class="s" x="365" y="496" text-anchor="middle">so nobody is missed</text>
-
-  <rect class="bot" x="530" y="285" width="210" height="110" rx="14"/>
-  <text class="t" x="635" y="318" text-anchor="middle">ARIA voice bots</text>
-  <text class="s" x="635" y="344" text-anchor="middle">Standard Cure</text>
-  <text class="s" x="635" y="362" text-anchor="middle">Program Presentation</text>
-  <text class="s" x="635" y="380" text-anchor="middle">(takes precedence when both apply)</text>
-
-  <path class="dec" d="M880 285 L955 340 L880 395 L805 340 Z"/>
-  <text class="t" x="880" y="336" text-anchor="middle">Call</text>
-  <text class="t" x="880" y="355" text-anchor="middle">connected?</text>
-
-  <rect class="ok" x="1010" y="120" width="230" height="80" rx="12"/>
-  <text class="t" x="1125" y="152" text-anchor="middle">Customer commits to pay</text>
-  <text class="s" x="1125" y="174" text-anchor="middle">or is guided to pay in the app</text>
-
-  <rect class="ok" x="1010" y="230" width="230" height="70" rx="12" style="fill:#d8f3e3"/>
-  <text class="t" x="1125" y="271" text-anchor="middle">Payment collected</text>
-
-  <rect class="warn" x="1010" y="340" width="230" height="80" rx="12"/>
-  <text class="t" x="1125" y="372" text-anchor="middle">Promise broken?</text>
-  <text class="s" x="1125" y="394" text-anchor="middle">Follow-up call, back to the bot</text>
-
-  <rect class="warn" x="770" y="470" width="220" height="90" rx="12"/>
-  <text class="t" x="880" y="500" text-anchor="middle">Smart retries</text>
-  <text class="s" x="880" y="520" text-anchor="middle">Failed dials re-placed, up to 3 a day</text>
-  <text class="s" x="880" y="537" text-anchor="middle">Next-day retry if not reached</text>
-
-  <rect class="plan" x="1010" y="470" width="230" height="90" rx="12"/>
-  <text class="t" x="1125" y="500" text-anchor="middle">Still unresolved</text>
-  <text class="s" x="1125" y="521" text-anchor="middle">Negotiation bot (planned),</text>
-  <text class="s" x="1125" y="538" text-anchor="middle">then a human agent</text>
-
-  <rect x="40" y="610" width="1200" height="64" rx="14" style="fill:#0a0f1e"/>
-  <text class="t w" x="640" y="638" text-anchor="middle">ARIA Reporting dashboard</text>
-  <text class="s" x="640" y="658" text-anchor="middle" style="fill:#aab4cf">Tracks the calling efficiency of every bot, so each step of the flow can be tuned</text>
-
-  <g transform="translate(40 560)"><rect width="14" height="14" rx="3" class="plan"/><text class="s" x="22" y="12">Planned</text></g>
+  <text class="ttl" x="160" y="108">Collections conversion flow</text>
+  <text class="sub" x="160" y="148">Automated Retell voice calls that reach B1 customers, retry the ones who don't pick up,</text>
+  <text class="sub" x="160" y="172">and track every call through to a payment outcome.</text>
+  <path class="edge hot" d="M1316 336 V396" marker-end="url(#arh)"/>
+  <path class="edge" d="M408 464 H500" marker-end="url(#ar)"/>
+  <path class="edge" d="M752 464 H844" marker-end="url(#ar)"/>
+  <path class="edge hot" d="M1096 464 H1188" marker-end="url(#arh)"/>
+  <path class="edge hot" d="M1316 528 V624" marker-end="url(#arh)"/>
+  <path class="edge green" d="M1216 688 H1100" marker-end="url(#arg)"/>
+  <path class="edge green" d="M848 688 H756" marker-end="url(#arg)"/>
+  <path class="edge" d="M504 688 H412" marker-end="url(#ar)"/>
+  <path class="edge" d="M1316 748 V808" marker-end="url(#ar)"/>
+  <path class="edge loop" d="M1192 868 H1100" marker-end="url(#arl)"/>
+  <path class="edge loop" d="M848 868 H96 V464 H156" marker-end="url(#arl)"/>
+  <text class="lbl" x="1332" y="372" fill="#5b6477">call triggered</text>
+  <text class="lbl" x="1140" y="674" fill="#22a861">Yes</text>
+  <text class="lbl" x="1328" y="786" fill="#6b7280">No</text>
+  <text class="lbl" x="440" y="892" fill="#a87a00">retry until reached</text>
+  <rect class="nav" x="1192" y="232" width="248" height="104" rx="16"/>
+  <text class="t w" x="1316.0" y="265" text-anchor="middle">Customer enters B1</text>
+  <text class="s dk" x="1316.0" y="287" text-anchor="middle">Account moves into the B1</text>
+  <text class="s dk" x="1316.0" y="311" text-anchor="middle">delinquency bucket</text>
+  <rect class="box" x="160" y="400" width="248" height="128" rx="16"/>
+  <text class="t" x="284.0" y="433" text-anchor="middle">Call trigger</text>
+  <text class="s" x="284.0" y="455" text-anchor="middle">App launch for B1 users, or a</text>
+  <text class="s" x="284.0" y="479" text-anchor="middle">retry from the not-connected</text>
+  <text class="s" x="284.0" y="503" text-anchor="middle">list</text>
+  <rect class="data" x="504" y="400" width="248" height="128" rx="16"/>
+  <text class="t" x="628.0" y="445" text-anchor="middle">DB to Google Sheet</text>
+  <text class="s" x="628.0" y="467" text-anchor="middle">Hourly list of eligible users by</text>
+  <text class="s" x="628.0" y="491" text-anchor="middle">outstanding balance</text>
+  <rect class="bot" x="848" y="400" width="248" height="128" rx="16"/>
+  <text class="t" x="972.0" y="433" text-anchor="middle">Retell API</text>
+  <text class="s" x="972.0" y="455" text-anchor="middle">Single call for small lists,</text>
+  <text class="s" x="972.0" y="479" text-anchor="middle">batch call for larger ones,</text>
+  <text class="s" x="972.0" y="503" text-anchor="middle">inside collection hours</text>
+  <rect class="bot" x="1192" y="400" width="248" height="128" rx="16"/>
+  <text class="t" x="1316.0" y="433" text-anchor="middle">ARIA voice bot</text>
+  <text class="s" x="1316.0" y="455" text-anchor="middle">Standard Cure or Program</text>
+  <text class="s" x="1316.0" y="479" text-anchor="middle">Presentation, with AI call</text>
+  <text class="s" x="1316.0" y="503" text-anchor="middle">screening</text>
+  <rect class="ok" x="848" y="632" width="248" height="112" rx="16"/>
+  <text class="t" x="972.0" y="669" text-anchor="middle">Payment outcome</text>
+  <text class="s" x="972.0" y="691" text-anchor="middle">Customer pays or commits to</text>
+  <text class="s" x="972.0" y="715" text-anchor="middle">pay on the call</text>
+  <rect class="data" x="504" y="632" width="248" height="112" rx="16"/>
+  <text class="t" x="628.0" y="669" text-anchor="middle">Outcome logged</text>
+  <text class="s" x="628.0" y="691" text-anchor="middle">Call result and payment</text>
+  <text class="s" x="628.0" y="715" text-anchor="middle">status saved to the DB</text>
+  <rect class="nav" x="160" y="632" width="248" height="112" rx="16"/>
+  <text class="t w" x="284.0" y="669" text-anchor="middle">ARIA Reporting</text>
+  <text class="s dk" x="284.0" y="691" text-anchor="middle">Calls, outcomes and</text>
+  <text class="s dk" x="284.0" y="715" text-anchor="middle">payments tracked</text>
+  <rect class="warn" x="1192" y="812" width="248" height="112" rx="16"/>
+  <text class="t" x="1316.0" y="849" text-anchor="middle">Not connected</text>
+  <text class="s" x="1316.0" y="871" text-anchor="middle">Users the bot could not</text>
+  <text class="s" x="1316.0" y="895" text-anchor="middle">reach</text>
+  <rect class="warn" x="848" y="812" width="248" height="112" rx="16"/>
+  <text class="t" x="972.0" y="849" text-anchor="middle">Retry rules</text>
+  <text class="s" x="972.0" y="871" text-anchor="middle">Within collection hours,</text>
+  <text class="s" x="972.0" y="895" text-anchor="middle">capped per day</text>
+  <path class="dec" d="M1316 628 L1416 688 L1316 748 L1216 688 Z"/>
+  <text class="t" x="1316" y="694" text-anchor="middle">Connected?</text>
+  <g transform="translate(160 950)" class="lg">
+    <rect width="16" height="16" rx="4" class="bot"/><text class="s" x="26" y="13">Retell step</text>
+    <rect x="130" width="16" height="16" rx="4" class="data"/><text class="s" x="156" y="13">Data step</text>
+    <rect x="260" width="16" height="16" rx="4" class="ok"/><text class="s" x="286" y="13">Payment</text>
+    <rect x="380" width="16" height="16" rx="4" class="warn"/><text class="s" x="406" y="13">Not connected, retry</text>
+    <rect x="570" width="16" height="16" rx="4" class="box"/><text class="s" x="596" y="13">Logic</text>
+  </g>
 </svg>
+</div>
+<div class="page" id="p2">
+<div class="eyebrow">Collections Conversion &middot; page 2 of 2</div>
+<h1 class="h1">Tracking calling efficiency</h1>
+<div class="lead">The ARIA Reporting dashboard follows each call from outcome to payment, so the bots can be tuned on conversion and speed to pay.</div>
+<div class="dc kp" style="left:160px;top:200px;width:168px;height:236px"><div class="kn">Standard Cure</div><div class="kl">Calls Made</div><div class="kv">190</div><div class="kl">Total Collected</div><div class="kv">$17.22k</div></div>
+<div class="dc" style="left:340px;top:200px;width:242px;height:236px"><div class="dh"><span>Calls Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">20</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">40</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">60</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">80</text><rect class="bar" x="48.2" y="43.4" width="29.6" height="132.6" fill="#ffab00" style="animation-delay:0ms"><title>nc: 68</title></rect><text x="63.0" y="38.4" text-anchor="middle" class="vl">68</text><text x="63.0" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="86.2" y="82.4" width="29.6" height="93.6" fill="#ffab00" style="animation-delay:70ms"><title>rpc: 48</title></rect><text x="101.0" y="77.4" text-anchor="middle" class="vl">48</text><text x="101.0" y="193" text-anchor="middle" class="ax">rpc</text><rect class="bar" x="124.2" y="84.3" width="29.6" height="91.7" fill="#ffab00" style="animation-delay:140ms"><title>null: 47</title></rect><text x="139.0" y="79.3" text-anchor="middle" class="vl">47</text><text x="139.0" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="162.2" y="127.2" width="29.6" height="48.8" fill="#ffab00" style="animation-delay:210ms"><title>upc: 25</title></rect><text x="177.0" y="122.2" text-anchor="middle" class="vl">25</text><text x="177.0" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="200.2" y="172.1" width="29.6" height="3.9" fill="#ffab00" style="animation-delay:280ms"><title>3pc: 2</title></rect><text x="215.0" y="167.1" text-anchor="middle" class="vl">2</text><text x="215.0" y="193" text-anchor="middle" class="ax">3pc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:594px;top:200px;width:242px;height:236px"><div class="dh"><span>Collected Bifurcation</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">$0K</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">$2K</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">$4K</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">$6K</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">$8K</text><rect class="bar" x="49.2" y="34.0" width="37.1" height="142.0" fill="#0a7ba3" style="animation-delay:0ms"><title>nc: $7.28K</title></rect><text x="67.8" y="29.0" text-anchor="middle" class="vl">$7.28K</text><text x="67.8" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="96.7" y="76.0" width="37.1" height="100.0" fill="#0a7ba3" style="animation-delay:70ms"><title>null: $5.13K</title></rect><text x="115.2" y="71.0" text-anchor="middle" class="vl">$5.13K</text><text x="115.2" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="144.2" y="125.5" width="37.1" height="50.5" fill="#0a7ba3" style="animation-delay:140ms"><title>upc: $2.59K</title></rect><text x="162.8" y="120.5" text-anchor="middle" class="vl">$2.59K</text><text x="162.8" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="191.7" y="132.7" width="37.1" height="43.3" fill="#0a7ba3" style="animation-delay:210ms"><title>rpc: $2.22K</title></rect><text x="210.2" y="127.7" text-anchor="middle" class="vl">$2.22K</text><text x="210.2" y="193" text-anchor="middle" class="ax">rpc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:848px;top:200px;width:242px;height:236px"><div class="dh"><span>Payment Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="131.4" y2="131.4" class="gl"/><text x="38" y="135.4" text-anchor="end" class="ax">50</text><line x1="44" x2="234" y1="86.9" y2="86.9" class="gl"/><text x="38" y="90.9" text-anchor="end" class="ax">100</text><line x1="44" x2="234" y1="42.3" y2="42.3" class="gl"/><text x="38" y="46.3" text-anchor="end" class="ax">150</text><rect class="bar" x="54.4" y="36.0" width="74.1" height="140.0" fill="#0a7ba3" style="animation-delay:0ms"><title>No Payment: 157</title></rect><text x="91.5" y="31.0" text-anchor="middle" class="vl">157</text><text x="91.5" y="193" text-anchor="middle" class="ax">No Payment</text><rect class="bar" x="149.4" y="146.6" width="74.1" height="29.4" fill="#0a7ba3" style="animation-delay:70ms"><title>Payment Done: 33</title></rect><text x="186.5" y="141.6" text-anchor="middle" class="vl">33</text><text x="186.5" y="193" text-anchor="middle" class="ax">Payment Done</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:1102px;top:200px;width:242px;height:236px"><div class="dh"><span>Payment % of Calls</span><span class="lg"><i style="background:#ff3b22"></i>No payment<i style="background:#00a86b"></i>Paid</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">10</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">20</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">30</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">40</text><g class="bar" style="animation-delay:0ms"><rect x="48.2" y="79.5" width="29.6" height="84.2" fill="#ff3b22"><title>null: no payment 21.58%</title></rect><rect x="48.2" y="163.7" width="29.6" height="12.3" fill="#00a86b"><title>null: payment done 3.16%</title></rect></g><text x="63.0" y="125.6" text-anchor="middle" class="in">21.58</text><text x="63.0" y="193" text-anchor="middle" class="ax it">null</text><g class="bar" style="animation-delay:70ms"><rect x="86.2" y="171.9" width="29.6" height="4.1" fill="#ff3b22"><title>3pc: no payment 1.05%</title></rect><rect x="86.2" y="176.0" width="29.6" height="0.0" fill="#00a86b"><title>3pc: payment done 0%</title></rect></g><text x="101.0" y="193" text-anchor="middle" class="ax">3pc</text><g class="bar" style="animation-delay:140ms"><rect x="124.2" y="36.4" width="29.6" height="106.7" fill="#ff3b22"><title>nc: no payment 27.37%</title></rect><rect x="124.2" y="143.2" width="29.6" height="32.8" fill="#00a86b"><title>nc: payment done 8.42%</title></rect></g><text x="139.0" y="93.8" text-anchor="middle" class="in">27.37</text><text x="139.0" y="163.6" text-anchor="middle" class="in">8.42</text><text x="139.0" y="193" text-anchor="middle" class="ax">nc</text><g class="bar" style="animation-delay:210ms"><rect x="162.2" y="77.5" width="29.6" height="84.2" fill="#ff3b22"><title>rpc: no payment 21.58%</title></rect><rect x="162.2" y="161.6" width="29.6" height="14.4" fill="#00a86b"><title>rpc: payment done 3.68%</title></rect></g><text x="177.0" y="123.6" text-anchor="middle" class="in">21.58</text><text x="177.0" y="172.8" text-anchor="middle" class="in">3.68</text><text x="177.0" y="193" text-anchor="middle" class="ax">rpc</text><g class="bar" style="animation-delay:280ms"><rect x="200.2" y="124.7" width="29.6" height="43.1" fill="#ff3b22"><title>upc: no payment 11.05%</title></rect><rect x="200.2" y="167.8" width="29.6" height="8.2" fill="#00a86b"><title>upc: payment done 2.11%</title></rect></g><text x="215.0" y="150.2" text-anchor="middle" class="in">11.05</text><text x="215.0" y="193" text-anchor="middle" class="ax">upc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc kp" style="left:160px;top:448px;width:168px;height:236px"><div class="kn">Overall</div><div class="kl">Calls Made</div><div class="kv">14.7k</div><div class="kl">Total Collected</div><div class="kv">$2.09m</div></div>
+<div class="dc" style="left:340px;top:448px;width:242px;height:236px"><div class="dh"><span>Calls Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="137.0" y2="137.0" class="gl"/><text x="38" y="141.0" text-anchor="end" class="ax">2000</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">4000</text><line x1="44" x2="234" y1="59.0" y2="59.0" class="gl"/><text x="38" y="63.0" text-anchor="end" class="ax">6000</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">8000</text><rect class="bar" x="48.2" y="42.0" width="29.6" height="134.0" fill="#ffab00" style="animation-delay:0ms"><title>nc: 6.87K</title></rect><text x="63.0" y="37.0" text-anchor="middle" class="vl">6.87K</text><text x="63.0" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="86.2" y="93.3" width="29.6" height="82.7" fill="#ffab00" style="animation-delay:70ms"><title>null: 4.24K</title></rect><text x="101.0" y="88.3" text-anchor="middle" class="vl">4.24K</text><text x="101.0" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="124.2" y="136.0" width="29.6" height="40.0" fill="#ffab00" style="animation-delay:140ms"><title>rpc: 2.05K</title></rect><text x="139.0" y="131.0" text-anchor="middle" class="vl">2.05K</text><text x="139.0" y="193" text-anchor="middle" class="ax">rpc</text><rect class="bar" x="162.2" y="146.6" width="29.6" height="29.4" fill="#ffab00" style="animation-delay:210ms"><title>upc: 1.51K</title></rect><text x="177.0" y="141.6" text-anchor="middle" class="vl">1.51K</text><text x="177.0" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="200.2" y="175.6" width="29.6" height="0.4" fill="#ffab00" style="animation-delay:280ms"><title>3pc: 22</title></rect><text x="215.0" y="170.6" text-anchor="middle" class="vl">22</text><text x="215.0" y="193" text-anchor="middle" class="ax">3pc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:594px;top:448px;width:242px;height:236px"><div class="dh"><span>Collected Bifurcation</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">$0</text><line x1="44" x2="234" y1="98.0" y2="98.0" class="gl"/><text x="38" y="102.0" text-anchor="end" class="ax">$500K</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">$1.00M</text><rect class="bar" x="48.2" y="30.2" width="29.6" height="145.8" fill="#0a7ba3" style="animation-delay:0ms"><title>nc: $934.74K</title></rect><text x="63.0" y="25.2" text-anchor="middle" class="vl">$934.74K</text><text x="63.0" y="193" text-anchor="middle" class="ax">nc</text><rect class="bar" x="86.2" y="87.0" width="29.6" height="89.0" fill="#0a7ba3" style="animation-delay:70ms"><title>null: $570.35K</title></rect><text x="101.0" y="82.0" text-anchor="middle" class="vl">$570.35K</text><text x="101.0" y="193" text-anchor="middle" class="ax it">null</text><rect class="bar" x="124.2" y="123.9" width="29.6" height="52.1" fill="#0a7ba3" style="animation-delay:140ms"><title>rpc: $334.00K</title></rect><text x="139.0" y="118.9" text-anchor="middle" class="vl">$334.00K</text><text x="139.0" y="193" text-anchor="middle" class="ax">rpc</text><rect class="bar" x="162.2" y="137.4" width="29.6" height="38.6" fill="#0a7ba3" style="animation-delay:210ms"><title>upc: $247.16K</title></rect><text x="177.0" y="132.4" text-anchor="middle" class="vl">$247.16K</text><text x="177.0" y="193" text-anchor="middle" class="ax">upc</text><rect class="bar" x="200.2" y="175.5" width="29.6" height="0.5" fill="#0a7ba3" style="animation-delay:280ms"><title>3pc: $2.99K</title></rect><text x="215.0" y="170.5" text-anchor="middle" class="vl">$2.99K</text><text x="215.0" y="193" text-anchor="middle" class="ax">3pc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:848px;top:448px;width:242px;height:236px"><div class="dh"><span>Payment Outcome</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="141.3" y2="141.3" class="gl"/><text x="38" y="145.3" text-anchor="end" class="ax">2000</text><line x1="44" x2="234" y1="106.7" y2="106.7" class="gl"/><text x="38" y="110.7" text-anchor="end" class="ax">4000</text><line x1="44" x2="234" y1="72.0" y2="72.0" class="gl"/><text x="38" y="76.0" text-anchor="end" class="ax">6000</text><line x1="44" x2="234" y1="37.3" y2="37.3" class="gl"/><text x="38" y="41.3" text-anchor="end" class="ax">8000</text><rect class="bar" x="54.4" y="32.1" width="74.1" height="143.9" fill="#0a7ba3" style="animation-delay:0ms"><title>No Payment: 8.3K</title></rect><text x="91.5" y="27.1" text-anchor="middle" class="vl">8.3K</text><text x="91.5" y="193" text-anchor="middle" class="ax">No Payment</text><rect class="bar" x="149.4" y="65.1" width="74.1" height="110.9" fill="#0a7ba3" style="animation-delay:70ms"><title>Payment Done: 6.4K</title></rect><text x="186.5" y="60.1" text-anchor="middle" class="vl">6.4K</text><text x="186.5" y="193" text-anchor="middle" class="ax">Payment Done</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:1102px;top:448px;width:242px;height:236px"><div class="dh"><span>Payment % of Calls</span><span class="lg"><i style="background:#ff3b22"></i>No payment<i style="background:#00a86b"></i>Paid</span></div><svg viewBox="0 0 242 202" width="242" height="202" aria-hidden="true"><line x1="44" x2="234" y1="176.0" y2="176.0" class="gl"/><text x="38" y="180.0" text-anchor="end" class="ax">0</text><line x1="44" x2="234" y1="124.0" y2="124.0" class="gl"/><text x="38" y="128.0" text-anchor="end" class="ax">20</text><line x1="44" x2="234" y1="72.0" y2="72.0" class="gl"/><text x="38" y="76.0" text-anchor="end" class="ax">40</text><line x1="44" x2="234" y1="20.0" y2="20.0" class="gl"/><text x="38" y="24.0" text-anchor="end" class="ax">60</text><g class="bar" style="animation-delay:0ms"><rect x="48.2" y="118.3" width="29.6" height="38.6" fill="#ff3b22"><title>null: no payment 14.86%</title></rect><rect x="48.2" y="157.0" width="29.6" height="19.0" fill="#00a86b"><title>null: payment done 7.32%</title></rect></g><text x="63.0" y="141.6" text-anchor="middle" class="in">14.86</text><text x="63.0" y="170.5" text-anchor="middle" class="in">7.32</text><text x="63.0" y="193" text-anchor="middle" class="ax it">null</text><g class="bar" style="animation-delay:70ms"><rect x="86.2" y="175.6" width="29.6" height="0.3" fill="#ff3b22"><title>3pc: no payment 0.1%</title></rect><rect x="86.2" y="175.9" width="29.6" height="0.1" fill="#00a86b"><title>3pc: payment done 0.05%</title></rect></g><text x="101.0" y="193" text-anchor="middle" class="ax">3pc</text><g class="bar" style="animation-delay:140ms"><rect x="124.2" y="43.0" width="29.6" height="75.3" fill="#ff3b22"><title>nc: no payment 28.95%</title></rect><rect x="124.2" y="118.3" width="29.6" height="57.7" fill="#00a86b"><title>nc: payment done 22.19%</title></rect></g><text x="139.0" y="84.7" text-anchor="middle" class="in">28.95</text><text x="139.0" y="151.2" text-anchor="middle" class="in">22.19</text><text x="139.0" y="193" text-anchor="middle" class="ax">nc</text><g class="bar" style="animation-delay:210ms"><rect x="162.2" y="136.2" width="29.6" height="20.5" fill="#ff3b22"><title>rpc: no payment 7.9%</title></rect><rect x="162.2" y="156.8" width="29.6" height="19.2" fill="#00a86b"><title>rpc: payment done 7.39%</title></rect></g><text x="177.0" y="150.5" text-anchor="middle" class="in">7.9</text><text x="177.0" y="170.4" text-anchor="middle" class="in">7.39</text><text x="177.0" y="193" text-anchor="middle" class="ax">rpc</text><g class="bar" style="animation-delay:280ms"><rect x="200.2" y="146.8" width="29.6" height="15.7" fill="#ff3b22"><title>upc: no payment 6.04%</title></rect><rect x="200.2" y="162.5" width="29.6" height="13.5" fill="#00a86b"><title>upc: payment done 5.18%</title></rect></g><text x="215.0" y="158.7" text-anchor="middle" class="in">6.04</text><text x="215.0" y="173.3" text-anchor="middle" class="in">5.18</text><text x="215.0" y="193" text-anchor="middle" class="ax">upc</text><line x1="44" x2="234" y1="176" y2="176" class="axl"/></svg></div>
+<div class="dc" style="left:160px;top:696px;width:1184px;height:248px"><div class="dh"><span>Avg Hours from Call to Payment</span></div><svg viewBox="0 0 1184 214" width="1184" height="214" aria-hidden="true"><line x1="56" x2="1168" y1="174.0" y2="174.0" class="gl"/><text x="48" y="178.0" text-anchor="end" class="ax">0</text><line x1="56" x2="1168" y1="95.0" y2="95.0" class="gl"/><text x="48" y="99.0" text-anchor="end" class="ax">50</text><line x1="56" x2="1168" y1="16.0" y2="16.0" class="gl"/><text x="48" y="20.0" text-anchor="end" class="ax">100</text><line x1="81.3" x2="81.3" y1="16" y2="174" class="gl"/><text x="81.3" y="196" text-anchor="middle" class="ax">Sep 27, 2026</text><line x1="169.7" x2="169.7" y1="16" y2="174" class="gl"/><text x="169.7" y="196" text-anchor="middle" class="ax">Oct 04, 2026</text><line x1="258.2" x2="258.2" y1="16" y2="174" class="gl"/><text x="258.2" y="196" text-anchor="middle" class="ax">Oct 11, 2026</text><line x1="346.6" x2="346.6" y1="16" y2="174" class="gl"/><text x="346.6" y="196" text-anchor="middle" class="ax">Oct 18, 2026</text><line x1="435.1" x2="435.1" y1="16" y2="174" class="gl"/><text x="435.1" y="196" text-anchor="middle" class="ax">Oct 25, 2026</text><line x1="523.5" x2="523.5" y1="16" y2="174" class="gl"/><text x="523.5" y="196" text-anchor="middle" class="ax">Nov 01, 2026</text><line x1="612.0" x2="612.0" y1="16" y2="174" class="gl"/><text x="612.0" y="196" text-anchor="middle" class="ax">Nov 08, 2026</text><line x1="700.5" x2="700.5" y1="16" y2="174" class="gl"/><text x="700.5" y="196" text-anchor="middle" class="ax">Nov 15, 2026</text><line x1="788.9" x2="788.9" y1="16" y2="174" class="gl"/><text x="788.9" y="196" text-anchor="middle" class="ax">Nov 22, 2026</text><line x1="877.4" x2="877.4" y1="16" y2="174" class="gl"/><text x="877.4" y="196" text-anchor="middle" class="ax">Nov 29, 2026</text><line x1="965.8" x2="965.8" y1="16" y2="174" class="gl"/><text x="965.8" y="196" text-anchor="middle" class="ax">Dec 06, 2026</text><line x1="1054.3" x2="1054.3" y1="16" y2="174" class="gl"/><text x="1054.3" y="196" text-anchor="middle" class="ax">Dec 13, 2026</text><line x1="1142.7" x2="1142.7" y1="16" y2="174" class="gl"/><text x="1142.7" y="196" text-anchor="middle" class="ax">Dec 20, 2026</text><path class="ln" pathLength="1" d="M56.0 119.9 L68.6 135.1 L81.3 119.0 L93.9 103.3 L106.5 112.9 L119.2 122.5 L131.8 130.8 L144.5 106.8 L157.1 126.4 L169.7 100.7 L182.4 146.1 L195.0 116.8 L207.6 110.7 L220.3 105.5 L232.9 95.0 L245.5 85.4 L258.2 100.7 L270.8 110.3 L283.5 129.9 L296.1 138.6 L308.7 135.1 L321.4 129.5 L334.0 113.8 L346.6 114.6 L359.3 138.6 L371.9 136.0 L384.5 99.4 L397.2 95.0 L409.8 97.2 L422.5 79.7 L435.1 61.8 L447.7 122.1 L460.4 155.7 L473.0 111.1 L485.6 43.1 L498.3 67.1 L510.9 95.4 L523.5 47.0 L536.2 57.0 L548.8 70.1 L561.5 93.7 L574.1 50.0 L586.7 60.1 L599.4 96.7 L612.0 37.4 L624.6 40.0 L637.3 100.7 L649.9 120.8 L662.5 70.1 L675.2 117.7 L687.8 114.6 L700.5 125.6 L713.1 105.0 L725.7 38.3 L738.4 124.7 L751.0 117.7 L763.6 121.2 L776.3 92.0 L788.9 114.6 L801.5 101.1 L814.2 96.7 L826.8 116.4 L839.5 102.9 L852.1 102.4 L864.7 90.6 L877.4 123.4 L890.0 111.6 L902.6 115.1 L915.3 116.8 L927.9 112.5 L940.5 88.5 L953.2 108.5 L965.8 86.3 L978.5 95.0 L991.1 100.2 L1003.7 112.9 L1016.4 111.1 L1029.0 123.4 L1041.6 121.2 L1054.3 127.7 L1066.9 148.7 L1079.5 147.4 L1092.2 136.0 L1104.8 147.8 L1117.5 163.1 L1130.1 144.8 L1142.7 158.7 L1155.4 161.3 L1168.0 171.0"/><circle cx="56.0" cy="119.9" r="7" fill="transparent"><title>2026-09-25: about 34 h</title></circle><circle cx="68.6" cy="135.1" r="7" fill="transparent"><title>2026-09-26: about 25 h</title></circle><circle cx="81.3" cy="119.0" r="7" fill="transparent"><title>2026-09-27: about 35 h</title></circle><circle cx="93.9" cy="103.3" r="7" fill="transparent"><title>2026-09-28: about 45 h</title></circle><circle cx="106.5" cy="112.9" r="7" fill="transparent"><title>2026-09-29: about 39 h</title></circle><circle cx="119.2" cy="122.5" r="7" fill="transparent"><title>2026-09-30: about 33 h</title></circle><circle cx="131.8" cy="130.8" r="7" fill="transparent"><title>2026-10-01: about 27 h</title></circle><circle cx="144.5" cy="106.8" r="7" fill="transparent"><title>2026-10-02: about 43 h</title></circle><circle cx="157.1" cy="126.4" r="7" fill="transparent"><title>2026-10-03: about 30 h</title></circle><circle cx="169.7" cy="100.7" r="7" fill="transparent"><title>2026-10-04: about 46 h</title></circle><circle cx="182.4" cy="146.1" r="7" fill="transparent"><title>2026-10-05: about 18 h</title></circle><circle cx="195.0" cy="116.8" r="7" fill="transparent"><title>2026-10-06: about 36 h</title></circle><circle cx="207.6" cy="110.7" r="7" fill="transparent"><title>2026-10-07: about 40 h</title></circle><circle cx="220.3" cy="105.5" r="7" fill="transparent"><title>2026-10-08: about 43 h</title></circle><circle cx="232.9" cy="95.0" r="7" fill="transparent"><title>2026-10-09: about 50 h</title></circle><circle cx="245.5" cy="85.4" r="7" fill="transparent"><title>2026-10-10: about 56 h</title></circle><circle cx="258.2" cy="100.7" r="7" fill="transparent"><title>2026-10-11: about 46 h</title></circle><circle cx="270.8" cy="110.3" r="7" fill="transparent"><title>2026-10-12: about 40 h</title></circle><circle cx="283.5" cy="129.9" r="7" fill="transparent"><title>2026-10-13: about 28 h</title></circle><circle cx="296.1" cy="138.6" r="7" fill="transparent"><title>2026-10-14: about 22 h</title></circle><circle cx="308.7" cy="135.1" r="7" fill="transparent"><title>2026-10-15: about 25 h</title></circle><circle cx="321.4" cy="129.5" r="7" fill="transparent"><title>2026-10-16: about 28 h</title></circle><circle cx="334.0" cy="113.8" r="7" fill="transparent"><title>2026-10-17: about 38 h</title></circle><circle cx="346.6" cy="114.6" r="7" fill="transparent"><title>2026-10-18: about 38 h</title></circle><circle cx="359.3" cy="138.6" r="7" fill="transparent"><title>2026-10-19: about 22 h</title></circle><circle cx="371.9" cy="136.0" r="7" fill="transparent"><title>2026-10-20: about 24 h</title></circle><circle cx="384.5" cy="99.4" r="7" fill="transparent"><title>2026-10-21: about 47 h</title></circle><circle cx="397.2" cy="95.0" r="7" fill="transparent"><title>2026-10-22: about 50 h</title></circle><circle cx="409.8" cy="97.2" r="7" fill="transparent"><title>2026-10-23: about 49 h</title></circle><circle cx="422.5" cy="79.7" r="7" fill="transparent"><title>2026-10-24: about 60 h</title></circle><circle cx="435.1" cy="61.8" r="7" fill="transparent"><title>2026-10-25: about 71 h</title></circle><circle cx="447.7" cy="122.1" r="7" fill="transparent"><title>2026-10-26: about 33 h</title></circle><circle cx="460.4" cy="155.7" r="7" fill="transparent"><title>2026-10-27: about 12 h</title></circle><circle cx="473.0" cy="111.1" r="7" fill="transparent"><title>2026-10-28: about 40 h</title></circle><circle cx="485.6" cy="43.1" r="7" fill="transparent"><title>2026-10-29: about 83 h</title></circle><circle cx="498.3" cy="67.1" r="7" fill="transparent"><title>2026-10-30: about 68 h</title></circle><circle cx="510.9" cy="95.4" r="7" fill="transparent"><title>2026-10-31: about 50 h</title></circle><circle cx="523.5" cy="47.0" r="7" fill="transparent"><title>2026-11-01: about 80 h</title></circle><circle cx="536.2" cy="57.0" r="7" fill="transparent"><title>2026-11-02: about 74 h</title></circle><circle cx="548.8" cy="70.1" r="7" fill="transparent"><title>2026-11-03: about 66 h</title></circle><circle cx="561.5" cy="93.7" r="7" fill="transparent"><title>2026-11-04: about 51 h</title></circle><circle cx="574.1" cy="50.0" r="7" fill="transparent"><title>2026-11-05: about 78 h</title></circle><circle cx="586.7" cy="60.1" r="7" fill="transparent"><title>2026-11-06: about 72 h</title></circle><circle cx="599.4" cy="96.7" r="7" fill="transparent"><title>2026-11-07: about 49 h</title></circle><circle cx="612.0" cy="37.4" r="7" fill="transparent"><title>2026-11-08: about 86 h</title></circle><circle cx="624.6" cy="40.0" r="7" fill="transparent"><title>2026-11-09: about 85 h</title></circle><circle cx="637.3" cy="100.7" r="7" fill="transparent"><title>2026-11-10: about 46 h</title></circle><circle cx="649.9" cy="120.8" r="7" fill="transparent"><title>2026-11-11: about 34 h</title></circle><circle cx="662.5" cy="70.1" r="7" fill="transparent"><title>2026-11-12: about 66 h</title></circle><circle cx="675.2" cy="117.7" r="7" fill="transparent"><title>2026-11-13: about 36 h</title></circle><circle cx="687.8" cy="114.6" r="7" fill="transparent"><title>2026-11-14: about 38 h</title></circle><circle cx="700.5" cy="125.6" r="7" fill="transparent"><title>2026-11-15: about 31 h</title></circle><circle cx="713.1" cy="105.0" r="7" fill="transparent"><title>2026-11-16: about 44 h</title></circle><circle cx="725.7" cy="38.3" r="7" fill="transparent"><title>2026-11-17: about 86 h</title></circle><circle cx="738.4" cy="124.7" r="7" fill="transparent"><title>2026-11-18: about 31 h</title></circle><circle cx="751.0" cy="117.7" r="7" fill="transparent"><title>2026-11-19: about 36 h</title></circle><circle cx="763.6" cy="121.2" r="7" fill="transparent"><title>2026-11-20: about 33 h</title></circle><circle cx="776.3" cy="92.0" r="7" fill="transparent"><title>2026-11-21: about 52 h</title></circle><circle cx="788.9" cy="114.6" r="7" fill="transparent"><title>2026-11-22: about 38 h</title></circle><circle cx="801.5" cy="101.1" r="7" fill="transparent"><title>2026-11-23: about 46 h</title></circle><circle cx="814.2" cy="96.7" r="7" fill="transparent"><title>2026-11-24: about 49 h</title></circle><circle cx="826.8" cy="116.4" r="7" fill="transparent"><title>2026-11-25: about 36 h</title></circle><circle cx="839.5" cy="102.9" r="7" fill="transparent"><title>2026-11-26: about 45 h</title></circle><circle cx="852.1" cy="102.4" r="7" fill="transparent"><title>2026-11-27: about 45 h</title></circle><circle cx="864.7" cy="90.6" r="7" fill="transparent"><title>2026-11-28: about 53 h</title></circle><circle cx="877.4" cy="123.4" r="7" fill="transparent"><title>2026-11-29: about 32 h</title></circle><circle cx="890.0" cy="111.6" r="7" fill="transparent"><title>2026-11-30: about 40 h</title></circle><circle cx="902.6" cy="115.1" r="7" fill="transparent"><title>2026-12-01: about 37 h</title></circle><circle cx="915.3" cy="116.8" r="7" fill="transparent"><title>2026-12-02: about 36 h</title></circle><circle cx="927.9" cy="112.5" r="7" fill="transparent"><title>2026-12-03: about 39 h</title></circle><circle cx="940.5" cy="88.5" r="7" fill="transparent"><title>2026-12-04: about 54 h</title></circle><circle cx="953.2" cy="108.5" r="7" fill="transparent"><title>2026-12-05: about 41 h</title></circle><circle cx="965.8" cy="86.3" r="7" fill="transparent"><title>2026-12-06: about 56 h</title></circle><circle cx="978.5" cy="95.0" r="7" fill="transparent"><title>2026-12-07: about 50 h</title></circle><circle cx="991.1" cy="100.2" r="7" fill="transparent"><title>2026-12-08: about 47 h</title></circle><circle cx="1003.7" cy="112.9" r="7" fill="transparent"><title>2026-12-09: about 39 h</title></circle><circle cx="1016.4" cy="111.1" r="7" fill="transparent"><title>2026-12-10: about 40 h</title></circle><circle cx="1029.0" cy="123.4" r="7" fill="transparent"><title>2026-12-11: about 32 h</title></circle><circle cx="1041.6" cy="121.2" r="7" fill="transparent"><title>2026-12-12: about 33 h</title></circle><circle cx="1054.3" cy="127.7" r="7" fill="transparent"><title>2026-12-13: about 29 h</title></circle><circle cx="1066.9" cy="148.7" r="7" fill="transparent"><title>2026-12-14: about 16 h</title></circle><circle cx="1079.5" cy="147.4" r="7" fill="transparent"><title>2026-12-15: about 17 h</title></circle><circle cx="1092.2" cy="136.0" r="7" fill="transparent"><title>2026-12-16: about 24 h</title></circle><circle cx="1104.8" cy="147.8" r="7" fill="transparent"><title>2026-12-17: about 17 h</title></circle><circle cx="1117.5" cy="163.1" r="7" fill="transparent"><title>2026-12-18: about 7 h</title></circle><circle cx="1130.1" cy="144.8" r="7" fill="transparent"><title>2026-12-19: about 19 h</title></circle><circle cx="1142.7" cy="158.7" r="7" fill="transparent"><title>2026-12-20: about 10 h</title></circle><circle cx="1155.4" cy="161.3" r="7" fill="transparent"><title>2026-12-21: about 8 h</title></circle><circle cx="1168.0" cy="171.0" r="7" fill="transparent"><title>2026-12-22: about 2 h</title></circle><line x1="56" x2="1168" y1="174" y2="174" class="axl"/><text transform="translate(16 95.0) rotate(-90)" text-anchor="middle" class="axt">Avg Delay (Hours)</text><text x="612.0" y="212" text-anchor="middle" class="axt">Call Date</text></svg></div>
+<div class="cap">Redrawn from a snapshot of the ARIA Reporting dashboard, 23 Dec 2026. The delay line is approximate.</div>
+</div>
+<div class="nav-arrows"><button id="prev" aria-label="Previous page: Flow" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button id="next" aria-label="Next page: Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button></div>
+</div>
+<script>
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(innerWidth / 1504, innerHeight / 1048);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = Math.max(0, (innerWidth - 1504 * s) / 2) + 'px';
+    stage.style.top = Math.max(0, (innerHeight - 1048 * s) / 2) + 'px';
+  }
+  addEventListener('resize', fit); fit();
+  var order = ['p1', 'p2'], cur = 0;
+  function go(i) {
+    cur = Math.max(0, Math.min(1, i));
+    document.querySelectorAll('.page').forEach(function (pg) { pg.classList.toggle('on', pg.id === order[cur]); });
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.p === order[cur]); });
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('next').disabled = cur === 1;
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { go(order.indexOf(b.dataset.p)); }); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
+</script>
 </body>
 </html>
